@@ -12,7 +12,7 @@ function target(n: NotificationDto, pro: boolean): string {
   if (n.conversationId) return `/messages?c=${n.conversationId}`;
   if (n.commandeId) return `/commandes/${n.commandeId}`;
   if (n.demandeId) return pro ? `/demandes/${n.demandeId}/offre` : `/mes-demandes/${n.demandeId}`;
-  return pro ? '/tableau-de-bord' : '/mes-demandes';
+  return pro ? '/tableau-de-bord' : '/offres-recues';
 }
 
 export default function NotificationsPage() {

@@ -189,8 +189,8 @@ function Detail({ id }: { id: string }) {
   if (!demande.data) {
     return (
       <div className="ap-page ap-narrow">
-        <Link href="/mes-demandes" className="ap-crumb">
-          ‹ Mes réparations
+        <Link href="/offres-recues" className="ap-crumb">
+          ‹ Mes offres reçues
         </Link>
         <p className="ap-error">{demande.error ?? 'Demande introuvable.'}</p>
       </div>
@@ -198,6 +198,11 @@ function Detail({ id }: { id: string }) {
   }
 
   const d = demande.data;
+  // Before payment a demande lives in « Mes offres reçues », after it in « Mes réparations »
+  // (validated 30/11/2026), so the way back follows the same rule.
+  const paidYet = Boolean(d.commande && d.commande.status !== 'PENDING_PAYMENT' && d.commande.status !== 'ABANDONED');
+  const backHref = paidYet ? '/mes-demandes' : '/offres-recues';
+  const backLabel = paidYet ? 'Mes réparations' : 'Mes offres reçues';
   const status = demandeStatus(d);
   const step = macroStep(status.currentIndex);
   const live = [...(offers.data ?? []).filter((o) => o.status === 'SENT')].sort(SORTS.find((s) => s.key === sort)!.by);
@@ -216,7 +221,7 @@ function Detail({ id }: { id: string }) {
     try {
       if (kind === 'cancel') await api.post(`/demandes/${d.id}/cancel`, {});
       else await api.del(`/demandes/${d.id}`);
-      router.replace('/mes-demandes');
+      router.replace('/offres-recues');
     } catch (e) {
       setActError(errorMessage(e) || "L'annulation n'a pas pu être effectuée.");
       setActing(false);
@@ -225,8 +230,8 @@ function Detail({ id }: { id: string }) {
 
   return (
     <div className={chosen ? 'ap-page ap-detail has-bar' : 'ap-page ap-detail'}>
-      <Link href="/mes-demandes" className="ap-crumb">
-        ‹ Mes réparations
+      <Link href={backHref} className="ap-crumb">
+        ‹ {backLabel}
       </Link>
       {edited && (
         <p className="ap-published" role="status">

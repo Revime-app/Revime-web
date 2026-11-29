@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { DemandeListItem } from '@revime/shared';
+import type { DemandeListItem, RepairerProfileDto } from '@revime/shared';
 import { useRequireSession, useSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { useConnectStart, useRepairerJourney } from '../../../../lib/client/journey';
@@ -89,6 +89,7 @@ export default function ProfilPage() {
   const router = useRouter();
   const pro = me?.profile.activeMode === 'REPAIRER';
   const mine = useApi<DemandeListItem[]>(me && !pro ? '/demandes/mine' : null);
+  const publicProfile = useApi<RepairerProfileDto>(me && pro && me.repairer ? `/repairers/${me.id}` : null);
   if (!me) return <Loader />;
   const name = [me.firstName, me.lastName].filter(Boolean).join(' ') || me.username;
   const avatar = me.avatarUrl ?? me.image ?? null;
@@ -104,7 +105,7 @@ export default function ProfilPage() {
   return (
     <div className="ap-page">
       <h1 className="ap-sr">Profil</h1>
-      <div className="v3 v3-flat v3-in v3-acc">
+      <div className={pro ? 'v3 v3-flat v3-in v3-acc v3-promode' : 'v3 v3-flat v3-in v3-acc'}>
         <section className="pban" style={pro ? { background: '#25324f', borderRadius: 28 } : { borderRadius: 28 }}>
           <div className="in" style={{ paddingLeft: 28, paddingRight: 28 }}>
             {avatar ? (
@@ -121,6 +122,22 @@ export default function ProfilPage() {
                 @{me.username} · {pro ? 'Réparateur' : 'Client'}
               </p>
             </div>
+            {pro && publicProfile.data && (
+              <div className="pstats">
+                <div>
+                  <strong>{publicProfile.data.repairCount}</strong>
+                  <span>Réparations</span>
+                </div>
+                <div>
+                  <strong>{publicProfile.data.rating !== null ? publicProfile.data.rating.toFixed(1).replace('.', ',') : '–'}</strong>
+                  <span>Note</span>
+                </div>
+                <div>
+                  <strong>{publicProfile.data.reviewCount}</strong>
+                  <span>Avis</span>
+                </div>
+              </div>
+            )}
             {!pro && (
               <div className="pstats">
                 <div>
@@ -151,12 +168,12 @@ export default function ProfilPage() {
         )}
 
         <h2 style={{ fontSize: 24, margin: '26px 0 14px' }}>Raccourcis</h2>
-        <nav className="shg v3-stagger" aria-label="Raccourcis">
+        <nav className={pro ? 'shg shg4 v3-stagger' : 'shg v3-stagger'} aria-label="Raccourcis">
           {(pro ? PRO_LINKS : ACCOUNT_LINKS)
             .filter((l) => l.href !== '/profil')
             .map(({ href, label, sub, icon: Icon }) => (
               <Link key={href} href={href} className="sh card lift">
-                <span className="sq">
+                <span className={pro ? 'sq sq-navysoft' : 'sq'}>
                   <Icon size={24} />
                 </span>
                 <span className="ar">
@@ -171,7 +188,9 @@ export default function ProfilPage() {
 
       {pro ? <RepairerBlocks /> : <AvatarEditor me={me} />}
 
-      <div className="ap-only-phone">
+      {/* Visible on every screen: in client mode there is no account column any more, and this is
+          where one switches between client and réparateur, as in the app's Profil tab. */}
+      <div className="v3-modebox">
         <h2 className="ap-eyebrow-h">Mode</h2>
         <ModeSwitch />
       </div>

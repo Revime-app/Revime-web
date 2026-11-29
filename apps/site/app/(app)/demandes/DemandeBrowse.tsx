@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { BROWSE_PAGE_SIZE, type PublicDemandeView } from '@revime/shared';
+import { BROWSE_PAGE_SIZE, type FeedItem, type PublicDemandeView } from '@revime/shared';
+import { useSearchParams } from 'next/navigation';
+import { FeedRow } from '../../../components/home/ProParts';
 import { useApi } from '../../../lib/client/use-api';
 import { useSession } from '../../../lib/client/session';
 import { FilterBar, SearchTabs, useBrowseFilters } from '../../../components/app/Browse';
@@ -66,7 +68,85 @@ function DemandeSheet({ d, onClose }: { d: PublicDemandeView; onClose: () => voi
   );
 }
 
+/**
+ * Réparateur mode: the app's « Demandes » feed (GET /demandes/feed, same source and filters as
+ * apps/mobile): his distance, whether he already offered, « Pour moi » (his specialities), and
+ * the three sorts. Validated mockup of 30/11/2026.
+ */
+const FEED_SORTS = [
+  { value: '', label: 'Par défaut' },
+  { value: 'recentes', label: 'Les plus récentes' },
+  { value: 'prix', label: 'Prix' },
+  { value: 'distance', label: 'Les plus proches' },
+] as const;
+
+function ProFeed() {
+  const f = useBrowseFilters();
+  const params = useSearchParams();
+  const matching = params.get('matching') === '1';
+  const sort = params.get('tri') ?? '';
+  const qs = new URLSearchParams();
+  if (f.q) qs.set('q', f.q);
+  if (f.categoryId) qs.set('categoryId', f.categoryId);
+  if (sort) qs.set('sort', sort);
+  if (matching) qs.set('matching', '1');
+  const waitingCategory = Boolean(f.categorySlug) && !f.categoryId && f.roots.length === 0;
+  const feed = useApi<FeedItem[]>(waitingCategory ? null : `/demandes/feed${qs.toString() ? `?${qs}` : ''}`, { refreshMs: 60_000 });
+  const list = feed.data ?? [];
+  const fresh = list.filter((d) => Date.now() - new Date(d.createdAt).getTime() < 24 * 3_600_000).length;
+  return (
+    <div className="ap-page">
+      <div className="ap-browse-head">
+        <h1>Demandes près de chez moi</h1>
+      </div>
+      <p className="ap-muted" style={{ marginTop: -8, marginBottom: 14 }}>Les demandes publiques de votre zone. Faites une offre en 1 minute.</p>
+      <FilterBar f={f} placeholder="Objet ou panne">
+        <div className="ap-filters__row">
+          <button type="button" className={matching ? 'v3-chipbtn is-on' : 'v3-chipbtn'} aria-pressed={matching} onClick={() => f.set({ matching: matching ? null : '1' })}>
+            Pour moi (mes spécialités)
+          </button>
+          <label className="ap-inline">
+            <span>Trier</span>
+            <select value={sort} onChange={(e) => f.set({ tri: e.target.value || null })}>
+              {FEED_SORTS.map((s) => (
+                <option key={s.value} value={s.value}>{s.label}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </FilterBar>
+      {feed.loading && <Loader />}
+      {feed.error && <p className="ap-error">{feed.error}</p>}
+      {!feed.loading && !feed.error && (
+        <p className="ap-count">
+          {list.length} demande{list.length > 1 ? 's' : ''}
+          {matching ? ' dans vos spécialités' : ''}
+          {fresh > 0 ? ` · ${fresh} nouvelle${fresh > 1 ? 's' : ''} depuis hier` : ''}
+        </p>
+      )}
+      {!feed.loading && !feed.error && list.length === 0 && (
+        <div className="ap-empty">
+          <strong>Aucune demande ne correspond pour l’instant.</strong>
+          <span>{matching ? 'Essayez sans le filtre « Pour moi », ou ajoutez des spécialités à votre profil.' : 'Revenez un peu plus tard : les demandes arrivent tout au long de la journée.'}</span>
+          <Link href="/profil-pro#categories" className="ap-btn ap-btn--secondary">Mes spécialités</Link>
+        </div>
+      )}
+      <div className="v3 v3-flat v3-in v3-acc v3-promode">
+        <div className="feedl v3-stagger">
+          {list.map((d) => <FeedRow key={d.id} f={d} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function DemandeBrowse() {
+  const { me } = useSession();
+  if (me?.profile.activeMode === 'REPAIRER') return <ProFeed />;
+  return <ClientBrowse />;
+}
+
+function ClientBrowse() {
   const f = useBrowseFilters();
   const { status } = useSession();
   const [page, setPage] = useState(1);

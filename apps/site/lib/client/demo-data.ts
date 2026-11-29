@@ -391,6 +391,8 @@ function commandeDto(id: string) {
     reviewed: false,
     disputeOpenedAt: null,
     hasStripeTransfer: c.step === 'RELEASED',
+    stepEvents: [{ step: 'PAID', at: c.createdAt }],
+    shipments: [],
   };
 }
 const NEXT: Record<string, string> = { PAID: 'REPAIR_STARTED', REPAIR_STARTED: 'REPAIR_DONE', REPAIR_DONE: 'AWAITING_VALIDATION', AWAITING_VALIDATION: 'RELEASED' };
@@ -595,6 +597,26 @@ export async function demoGet<T>(path: string): Promise<T> {
     return browse.filter(
       (d) => inCategory(q.get('categoryId'), d.category.labelFr) && (!text || `${d.title} ${d.description}`.toLowerCase().includes(text)),
     ) as T;
+  }
+  if (p === '/demandes/feed') {
+    // The réparateur's feed, built from the same example demandes (demo mode only).
+    return browse
+      .filter((d) => inCategory(q.get('categoryId'), d.category.labelFr) && (!text || `${d.title} ${d.description}`.toLowerCase().includes(text)))
+      .map((d, i) => ({
+        id: d.id,
+        title: d.title,
+        categoryLabelFr: d.category.labelFr,
+        locationLabel: d.locationLabel,
+        brand: null,
+        model: null,
+        mode: d.budgetCents !== null ? 'BUDGET' : 'OFFERS',
+        budgetCents: d.budgetCents,
+        distanceKm: [0.8, 1.4, 2.1, 3.3, 4.0, 5.2, 6.1, 7.4][i % 8]!,
+        offerCount: i % 4,
+        hasMyOffer: i === 3,
+        photoUrl: d.photos[0] ?? null,
+        createdAt: d.createdAt,
+      })) as T;
   }
   if (p === '/repairers') {
     return repairers.filter(

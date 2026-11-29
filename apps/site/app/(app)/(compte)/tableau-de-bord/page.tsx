@@ -11,6 +11,7 @@ import {
   type ConnectOnboardingResponse,
   type ConnectStatusResponse,
   type DashboardTodoItem,
+  type FeedItem,
   type OfferListItem,
   type RepairerDashboardDto,
 } from '@revime/shared';
@@ -19,7 +20,9 @@ import { useRequireSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { ProChecklist } from '../../../../components/app/ProChecklist';
 import { CountUp } from '../../../../components/app/CountUp';
-import { IconArrowRight, IconBriefcase, IconCompare, IconSearch, IconShieldCheck, IconUser } from '../../../../components/app/icons';
+import { IconShieldCheck } from '../../../../components/app/icons';
+import { Huge } from '../../../../components/app/huge';
+import { FeedRow, MissionCard, isLiveMission, myTurn } from '../../../../components/home/ProParts';
 import { Loader, ago, euroFmt } from '../../../../components/app/ui';
 
 /**
@@ -33,7 +36,7 @@ function todoHref(t: DashboardTodoItem): string {
     case 'ATTENTION':
       return t.commandeId ? `/commandes/${t.commandeId}` : '/mes-missions';
     case 'MATCHING':
-      return '/demandes';
+      return '/demandes?matching=1';
     case 'CATEGORIES_MISSING':
       return '/profil-pro#categories';
     case 'QUOTE_REQUESTS':
@@ -90,9 +93,10 @@ function Payouts() {
 export default function DashboardPage() {
   const me = useRequireSession();
   const pro = me?.profile.activeMode === 'REPAIRER';
-  const dash = useApi<RepairerDashboardDto>(pro ? '/repairers/me/dashboard' : null);
-  const missions = useApi<CommandeListItem[]>(pro ? '/commandes?role=repairer' : null);
-  const offers = useApi<OfferListItem[]>(pro ? '/offers/mine' : null);
+  const dash = useApi<RepairerDashboardDto>(pro ? '/repairers/me/dashboard' : null, { refreshMs: 30_000 });
+  const missions = useApi<CommandeListItem[]>(pro ? '/commandes?role=repairer' : null, { refreshMs: 30_000 });
+  const offers = useApi<OfferListItem[]>(pro ? '/offers/mine' : null, { refreshMs: 30_000 });
+  const feed = useApi<FeedItem[]>(pro ? '/demandes/feed?matching=1' : null, { refreshMs: 60_000 });
   const [seen, setSeen] = useState(false);
 
   useEffect(() => {
@@ -116,74 +120,141 @@ export default function DashboardPage() {
   }
 
   const list = missions.data ?? [];
-  const live = list.filter((c) => c.status === 'PAID' && c.step !== 'RELEASED');
-  const myTurn = live.filter((c) => isRepairerTurn(c.step, c.delivery));
+  const live = list.filter(isLiveMission);
+  const mine = live.filter(myTurn);
   const earned = list.filter((c) => c.step === 'RELEASED' && c.status === 'PAID').reduce((s, c) => s + c.payoutCents, 0);
   const coming = live.reduce((s, c) => s + c.payoutCents, 0);
   const pending = (offers.data ?? []).filter((o) => o.status === 'SENT').length;
   const todo = dash.data?.todo ?? [];
   const name = me.firstName || me.repairer?.displayName || me.username;
+  const main = todo[0];
+  const side = todo.slice(1, 3);
+  const ordered = [...mine, ...live.filter((c) => !mine.includes(c))].slice(0, 3);
+  const news = (feed.data ?? []).filter((f) => !f.hasMyOffer).slice(0, 3);
 
   return (
-    <div className="ap-page ap-dash">
-      <header className="ap-dash__head">
-        <p className="ap-dash__hello">Bonjour {name}</p>
-        <h1>Votre tableau de bord</h1>
-      </header>
+    <div className="v3 v3-flat v3-in v3-acc v3-promode">
+      <section className="greet" style={{ paddingTop: 0 }}>
+        <div>
+          <h1 className="rise">Bonjour {name}</h1>
+          <p className="rise d1">
+            {dash.loading ? 'Votre tableau de bord' : todo.length === 0 ? 'Tout est à jour. Profitez-en pour regarder les demandes près de chez vous.' : `Vous avez ${todo.length} chose${todo.length > 1 ? 's' : ''} à faire aujourd’hui.`}
+          </p>
+        </div>
+      </section>
 
       <ProChecklist me={me} />
 
-      <div className="ap-kpis">
-        <Link href="/mes-missions" className="ap-kpi ap-spot">
-          <span>En cours</span>
-          <strong><CountUp value={live.length} /></strong>
-          <small>{myTurn.length > 0 ? `${myTurn.length} attendent votre action` : 'Rien à faire de votre côté'}</small>
-        </Link>
-        <Link href="/mes-propositions" className="ap-kpi ap-spot">
-          <span>Offres en attente</span>
-          <strong><CountUp value={pending} /></strong>
-          <small>Le client n’a pas encore choisi</small>
-        </Link>
-        <Link href="/mes-missions?vue=revenus" className="ap-kpi ap-kpi--money ap-spot">
-          <span>Gagné sur REVIME</span>
-          <strong><CountUp value={earned} money /></strong>
-          <small>{coming > 0 ? `+ ${euroFmt(coming)} à venir` : 'Versé à la validation du client'}</small>
-        </Link>
-      </div>
-
-      <div className="ap-dash__grid">
-        <section aria-labelledby="h-todo">
-          <h2 id="h-todo" className="ap-dash__h">À faire</h2>
-          {dash.loading && <Loader />}
-          {!dash.loading && todo.length === 0 && (
-            <div className="ap-todo ap-todo--done">
-              <div>
-                <strong>Tout est à jour</strong>
-                <span>Profitez-en pour regarder les nouvelles demandes de votre quartier.</span>
-              </div>
-              <Link href="/demandes">Voir les demandes</Link>
+      <section style={{ paddingTop: 16 }}>
+        <div className="todo">
+          {main ? (
+            <div className="todo-main rise d1" style={{ background: '#25324f' }}>
+              <span className="lbl"><Huge name="Notification03" size={16} />À faire en premier</span>
+              <h2>{todoCopy(main).title}</h2>
+              <p style={{ color: '#c9cfdc', position: 'relative', zIndex: 1 }}>{todoCopy(main).body}</p>
+              <Link href={todoHref(main)} className="btn btn-white" style={{ alignSelf: 'flex-start', position: 'relative', zIndex: 1 }}>
+                {todoCopy(main).cta.replace(/\s*→\s*$/, '')}
+                <Huge name="ArrowRight01" size={20} />
+              </Link>
+            </div>
+          ) : (
+            <div className="todo-main rise d1" style={{ background: '#25324f' }}>
+              <span className="lbl"><Huge name="Tick02" size={16} />Tout est à jour</span>
+              <h2>Rien à faire de votre côté pour l’instant.</h2>
+              <p style={{ color: '#c9cfdc', position: 'relative', zIndex: 1 }}>Les nouvelles demandes de votre zone vous attendent.</p>
+              <Link href="/demandes" className="btn btn-white" style={{ alignSelf: 'flex-start', position: 'relative', zIndex: 1 }}>
+                Voir les demandes<Huge name="ArrowRight01" size={20} />
+              </Link>
             </div>
           )}
-          <ul className="ap-todolist">
-            {todo.map((t, i) => {
+          <div className="todo-side">
+            {side.map((t, i) => {
               const c = todoCopy(t);
               return (
-                <li key={`${t.kind}-${i}`} style={{ '--i': i } as React.CSSProperties}>
-                  <Link href={todoHref(t)} className={`ap-todoitem ap-spot ap-todoitem--${t.kind.toLowerCase()}`}>
-                    <span>
-                      <strong>{c.title}</strong>
-                      <small>{c.body}</small>
-                    </span>
-                    <span className="ap-todoitem__cta">
-                      {c.cta.replace(/\s*→\s*$/, '')} <IconArrowRight size={14} />
-                    </span>
-                  </Link>
-                </li>
+                <div key={`${t.kind}-${i}`} className="todo-s card">
+                  <span className="sq sq-navysoft"><Huge name={t.kind === 'QUOTE_REQUESTS' ? 'Invoice01' : t.kind === 'MATCHING' ? 'Search01' : t.kind === 'DISPUTE' ? 'Alert02' : 'Wrench01'} size={22} /></span>
+                  <div>
+                    <h3>{c.title}</h3>
+                    <p>{c.body}</p>
+                  </div>
+                  <Link href={todoHref(t)} className="btn btn-navy btn-sm">{c.cta.replace(/\s*→\s*$/, '')}</Link>
+                </div>
               );
             })}
-          </ul>
+            {side.length === 0 && (
+              <div className="todo-s card">
+                <span className="sq sq-navysoft"><Huge name="UserCheck01" size={22} /></span>
+                <div>
+                  <h3>Votre profil public</h3>
+                  <p>Une belle photo et vos spécialités vous font choisir plus souvent.</p>
+                </div>
+                <Link href="/profil-pro" className="btn btn-line btn-sm">Ouvrir</Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
-          <h2 className="ap-dash__h">Activité récente</h2>
+      <section style={{ paddingTop: 28 }}>
+        <div className="kpis4 v3-stagger">
+          <Link href="/mes-missions" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <span className="muted" style={{ fontSize: 13 }}>Réparations en cours</span>
+            <strong><CountUp value={live.length} /></strong>
+            <span style={{ fontSize: 13, color: '#4b5161' }}>{mine.length > 0 ? `${mine.length} attendent votre action` : 'Rien à faire de votre côté'}</span>
+          </Link>
+          <Link href="/mes-propositions" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <span className="muted" style={{ fontSize: 13 }}>Offres en attente</span>
+            <strong><CountUp value={pending} /></strong>
+            <span style={{ fontSize: 13, color: '#4b5161' }}>Le client n’a pas encore choisi</span>
+          </Link>
+          <Link href="/mes-missions?vue=revenus" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <span className="muted" style={{ fontSize: 13 }}>Gagné sur REVIME</span>
+            <strong><CountUp value={earned} money /></strong>
+            <span style={{ fontSize: 13, color: '#146c3a', fontWeight: 700 }}>Versé à la validation du client</span>
+          </Link>
+          <Link href="/mes-missions?vue=revenus" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <span className="muted" style={{ fontSize: 13 }}>À venir</span>
+            <strong><CountUp value={coming} money /></strong>
+            <span style={{ fontSize: 13, color: '#4b5161' }}>Bloqués pour vous par REVIME</span>
+          </Link>
+        </div>
+      </section>
+
+      {ordered.length > 0 && (
+        <section style={{ paddingTop: 40 }}>
+          <div className="head">
+            <div>
+              <h2 style={{ fontSize: 28 }}>Mes réparations en cours</h2>
+              <p>Les commandes payées, et qui doit agir.</p>
+            </div>
+            <Link href="/mes-missions" className="more" style={{ color: '#25324f' }}>Toutes mes réparations<Huge name="ArrowRight01" size={18} /></Link>
+          </div>
+          <div className="rqs r3 v3-stagger">
+            {ordered.map((c) => <MissionCard key={c.id} c={c} />)}
+          </div>
+        </section>
+      )}
+
+      <section style={{ paddingTop: 40 }}>
+        <div className="head">
+          <div>
+            <h2 style={{ fontSize: 28 }}>Nouvelles demandes près de vous</h2>
+            <p>Dans vos spécialités, les plus proches d’abord.</p>
+          </div>
+          <Link href="/demandes?matching=1" className="more" style={{ color: '#25324f' }}>Voir toutes les demandes<Huge name="ArrowRight01" size={18} /></Link>
+        </div>
+        {feed.loading && <Loader />}
+        {!feed.loading && news.length === 0 && (
+          <p className="grey">Pas de nouvelle demande dans vos spécialités pour l’instant. <Link href="/demandes" style={{ fontWeight: 700, color: '#25324f' }}>Voir toutes les demandes</Link></p>
+        )}
+        <div className="feedl v3-stagger">
+          {news.map((f) => <FeedRow key={f.id} f={f} />)}
+        </div>
+      </section>
+
+      <div className="ap-dash__grid" style={{ paddingTop: 40, paddingBottom: 24 }}>
+        <section aria-labelledby="h-act">
+          <h2 id="h-act" className="ap-dash__h">Activité récente</h2>
           {dash.data && dash.data.activity.length === 0 && <p className="ap-muted">Votre activité apparaîtra ici après votre première mission.</p>}
           <ol className="ap-activity">
             {mergeActivity(dash.data?.activity ?? []).map((a) => (
@@ -197,15 +268,8 @@ export default function DashboardPage() {
             ))}
           </ol>
         </section>
-
         <aside className="ap-stack">
           <Payouts />
-          <nav className="ap-box ap-proshort" aria-label="Raccourcis">
-            <Link href="/demandes"><IconSearch size={18} /> Demandes près de chez moi</Link>
-            <Link href="/mes-propositions"><IconCompare size={18} /> Mes propositions</Link>
-            <Link href="/mes-missions"><IconBriefcase size={18} /> Mes réparations</Link>
-            <Link href="/profil-pro"><IconUser size={18} /> Mon profil public</Link>
-          </nav>
         </aside>
       </div>
     </div>

@@ -7,7 +7,7 @@ import { NotifBell } from './NotifBell';
 import { usePathname } from 'next/navigation';
 import { DEMO, PREPROD } from '../../lib/client/config';
 import { useSession } from '../../lib/client/session';
-import type { ConversationListItem, ReceivedOfferListItem } from '@revime/shared';
+import type { ConversationListItem, ReceivedOfferListItem, RepairerQuoteRequestItem } from '@revime/shared';
 import { IconBriefcase, IconHome, IconMessage, IconPlus, IconSearch, IconUser } from './icons';
 import { AccountMenu } from './AccountMenu';
 import { Huge } from './huge';
@@ -47,14 +47,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
    * client's most visited place. Favoris, the bell and the account sit at the right as icons, and
    * the round avatar opens Mon profil, Mes réparations, Paramètres (validated mockup, 29/11/2026).
    */
-  const memberTabs = [
-    { href: pro ? '/tableau-de-bord' : '/', label: 'Accueil', icon: IconHome, on: pathname === '/' || isOn(pathname, '/tableau-de-bord'), cls: undefined, n: 0 },
-    { href: pro ? '/demandes' : '/reparateurs', label: 'Recherche', icon: IconSearch, on: searching, cls: undefined, n: 0 },
-    ...(pro
-      ? [{ href: '/mes-propositions', label: 'Mes propositions', icon: IconBriefcase, on: isOn(pathname, '/mes-propositions'), cls: undefined, n: 0 }]
-      : [{ href: '/offres-recues', label: 'Mes offres reçues', icon: IconInboxH, on: isOn(pathname, '/offres-recues'), cls: undefined, n: counts.offers }]),
-    { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined, n: counts.unread },
-  ];
+  const memberTabs = pro
+    ? [
+        // Réparateur mode (validated mockup of 30/11/2026): his dashboard, the demandes near him,
+        // his proposals and his messages - the app's réparateur tabs, in words.
+        { href: '/tableau-de-bord', label: 'Tableau de bord', icon: IconHome, on: pathname === '/' || isOn(pathname, '/tableau-de-bord'), cls: undefined, n: 0 },
+        { href: '/demandes', label: 'Demandes', icon: IconSearch, on: isOn(pathname, '/demandes'), cls: undefined, n: 0 },
+        { href: '/mes-propositions', label: 'Mes propositions', icon: IconInboxH, on: isOn(pathname, '/mes-propositions'), cls: undefined, n: counts.quotes },
+        { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined, n: counts.unread },
+      ]
+    : [
+        { href: '/', label: 'Accueil', icon: IconHome, on: pathname === '/', cls: undefined, n: 0 },
+        { href: '/reparateurs', label: 'Recherche', icon: IconSearch, on: searching, cls: undefined, n: 0 },
+        { href: '/offres-recues', label: 'Mes offres reçues', icon: IconInboxH, on: isOn(pathname, '/offres-recues'), cls: undefined, n: counts.offers },
+        { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined, n: counts.unread },
+      ];
 
   const hidden = useHideOnScroll();
   useReveal(pathname);
@@ -165,10 +172,12 @@ function IconInboxH({ size = 19 }: { size?: number }) {
  */
 function useHeaderCounts(signedIn: boolean, pro: boolean) {
   const offers = useApi<ReceivedOfferListItem[]>(signedIn && !pro ? '/offers/received' : null, { refreshMs: 60_000 });
+  const quotes = useApi<RepairerQuoteRequestItem[]>(signedIn && pro ? '/repairers/me/quote-requests' : null, { refreshMs: 60_000 });
   const convs = useApi<ConversationListItem[]>(signedIn ? '/conversations' : null, { refreshMs: 60_000 });
   const role = pro ? 'REPAIRER' : 'CLIENT';
   const unread = (convs.data ?? []).filter((c) => !c.userRole || c.userRole === role).reduce((a, c) => a + c.unread, 0);
-  return { offers: offers.data?.length ?? 0, unread };
+  const quotesToAnswer = (quotes.data ?? []).filter((q) => q.status === 'OPEN' && !q.closedReason && !q.liveQuote).length;
+  return { offers: offers.data?.length ?? 0, unread, quotes: quotesToAnswer };
 }
 
 /**
