@@ -24,6 +24,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   icons: { icon: '/brand/revime-emblem.png', apple: '/brand/revime-emblem.png' },
   formatDetection: { telephone: false },
+  ...(process.env.NEXT_PUBLIC_PREPROD === '1' ? { robots: { index: false, follow: false } } : {}),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

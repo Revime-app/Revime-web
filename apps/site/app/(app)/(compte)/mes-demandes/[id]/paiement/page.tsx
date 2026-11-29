@@ -10,7 +10,9 @@ import {
   DELIVERY_OPTIONS,
   LEGAL_WITHDRAWAL_WAIVER_TEXT,
   VERIFIED_BADGE_LABEL,
+  type CategoryDto,
   type CheckoutSessionResponse,
+  type DemandeDto,
   type CreateCheckoutInput,
   type DeliveryMode,
   type ExecutionDelayPreference,
@@ -22,6 +24,7 @@ import { useRequireSession } from '../../../../../../lib/client/session';
 import { useApi } from '../../../../../../lib/client/use-api';
 import { IconShieldCheck } from '../../../../../../components/app/icons';
 import { Loader, Stars, euroFmt, initials } from '../../../../../../components/app/ui';
+import { ParcelStep, deliveryRows, type ParcelQuoteState } from '../../../../../../components/app/ParcelStep';
 
 /**
  * Web payment. The same steps as the app's « Paiement sécurisé » screen (apps/mobile, never
@@ -170,6 +173,17 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   const [delivery, setDelivery] = useState<DeliveryMode | null>(null);
   const chosen: DeliveryMode = delivery ?? (offer?.travel === 'HOME' ? 'HOME' : 'WORKSHOP');
   const [pref, setPref] = useState<ExecutionDelayPreference>('IMMEDIATE');
+  const [parcelQuote, setParcelQuote] = useState<ParcelQuoteState | null>(null);
+  const demande = useApi<DemandeDto>(me ? `/demandes/${id}` : null);
+  const categories = useApi<CategoryDto[]>('/categories');
+  // `DemandeDto.category` carries the slug but not the parent's; the category list does (as the app).
+  const demandeCategory = useMemo(() => {
+    const slug = demande.data?.category.slug;
+    if (!slug) return null;
+    const cat = (categories.data ?? []).find((c) => c.slug === slug);
+    const parent = cat?.parentId ? (categories.data ?? []).find((c) => c.id === cat.parentId) : undefined;
+    return { slug, parentSlug: parent?.slug ?? null };
+  }, [demande.data, categories.data]);
   const [accepted, setAccepted] = useState(false);
   const [session, setSession] = useState<CheckoutSessionResponse | null>(null);
   const [busy, setBusy] = useState(false);
@@ -191,12 +205,12 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   }
 
   const isPro = offer.verifiedBadge === 'BUSINESS';
-  // The app quotes a parcel live with Boxtal when the server says so; that step stays in the app
-  // for now, so the site offers the parcel only under the flat fee.
+  // As in the app: under Boxtal the parcel is quoted live (ParcelStep), else the flat fee.
   const quoting = Boolean(me.shippingQuotesEnabled);
-  const options = DELIVERY_OPTIONS.filter((o) => o.id !== 'PARCEL' || (offer.acceptsParcel && !quoting));
-  const amounts = computeAmounts(offer.priceCents, chosen);
-  const gated = isPro && pref === 'IMMEDIATE' && !accepted;
+  const quotedParcel = chosen === 'PARCEL' && quoting;
+  const options = DELIVERY_OPTIONS.filter((o) => o.id !== 'PARCEL' || offer.acceptsParcel);
+  const amounts = computeAmounts(offer.priceCents, chosen, quotedParcel && parcelQuote ? parcelQuote.quoted : undefined);
+  const gated = (isPro && pref === 'IMMEDIATE' && !accepted) || Boolean(quotedParcel && !parcelQuote);
   const testMode = session?.isTestMode ?? me.stripeTestMode ?? false;
   const locked = session !== null;
   const done = (commandeId: string) => router.replace(`/mes-demandes/${id}/paiement/recu?c=${commandeId}`);
@@ -205,14 +219,21 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
     if (gated) return;
     setBusy(true);
     setError(null);
-    const input: CreateCheckoutInput = {
-      delivery: chosen,
-      delayPreference: pref,
-      withdrawalWaiver:
-        isPro && pref === 'IMMEDIATE'
-          ? { accepted: true, acceptedAt: new Date().toISOString(), acceptedText: LEGAL_WITHDRAWAL_WAIVER_TEXT }
-          : null,
-    };
+    const waiver =
+      isPro && pref === 'IMMEDIATE'
+        ? { accepted: true as const, acceptedAt: new Date().toISOString(), acceptedText: LEGAL_WITHDRAWAL_WAIVER_TEXT as typeof LEGAL_WITHDRAWAL_WAIVER_TEXT }
+        : null;
+    const input: CreateCheckoutInput =
+      quotedParcel && parcelQuote
+        ? {
+            delivery: 'PARCEL',
+            quoteId: parcelQuote.quoteId,
+            parcelOption: parcelQuote.parcelOption,
+            insured: parcelQuote.insured,
+            delayPreference: pref,
+            withdrawalWaiver: waiver,
+          }
+        : { delivery: chosen, delayPreference: pref, withdrawalWaiver: waiver };
     try {
       setSession(await api.post<CheckoutSessionResponse>(`/offers/${offer!.id}/checkout`, input));
     } catch (e) {
@@ -257,12 +278,18 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
                   <strong>{o.label}</strong>
                   <small>{o.sub}</small>
                 </span>
-                <b>{o.feeCents > 0 ? `+${euroFmt(o.feeCents)}` : 'Gratuit'}</b>
+                <b>
+                  {quoting && o.id === 'PARCEL'
+                    ? parcelQuote
+                      ? `+${euroFmt(parcelQuote.quoted.shippingCents)}`
+                      : 'Prix selon l’objet'
+                    : o.feeCents > 0
+                      ? `+${euroFmt(o.feeCents)}`
+                      : 'Gratuit'}
+                </b>
               </label>
             ))}
-            {offer.acceptsParcel && quoting && (
-              <p className="ap-hint">L’envoi par colis, avec son prix calculé selon l’objet, se choisit dans l’appli REVIME.</p>
-            )}
+            {quotedParcel && <ParcelStep offerId={offer.id} demandeCategory={demandeCategory} onQuote={setParcelQuote} />}
           </fieldset>
 
           <fieldset className="ap-fieldset-plain" disabled={locked}>
@@ -282,7 +309,10 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
 
           <section className="ap-box ap-sum">
             <Row label="Réparation" value={euroFmt(amounts.repairCents)} />
-            <Row label="Livraison" value={amounts.shippingCents > 0 ? euroFmt(amounts.shippingCents) : 'Gratuit'} />
+            {deliveryRows(amounts.shippingCents, chosen === 'PARCEL' ? parcelQuote?.legPrices : null, chosen === 'PARCEL' ? 'Livraison aller-retour' : 'Livraison').map((r) => (
+              <Row key={r.label} label={r.label} value={r.value} />
+            ))}
+            {amounts.insuranceCents > 0 && <Row label="Assurance transport" value={euroFmt(amounts.insuranceCents)} />}
             <Row label={<Link href="/protection-revime">Protection REVIME</Link>} value={euroFmt(amounts.protectionCents)} />
             <Row label="Total" value={euroFmt(amounts.totalCents)} strong />
           </section>
@@ -296,7 +326,11 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
                 {busy ? 'Préparation…' : `Continuer vers le paiement`}
               </button>
               <p className="ap-hint ap-center-text">
-                {gated ? 'Cochez la case ou choisissez d’attendre 14 jours pour continuer.' : 'Carte bancaire. Paiement chiffré par Stripe.'}
+                {quotedParcel && !parcelQuote
+                  ? 'Calculez d’abord le prix de l’envoi par colis.'
+                  : gated
+                    ? 'Cochez la case ou choisissez d’attendre 14 jours pour continuer.'
+                    : 'Carte bancaire. Paiement chiffré par Stripe.'}
               </p>
             </div>
           )}

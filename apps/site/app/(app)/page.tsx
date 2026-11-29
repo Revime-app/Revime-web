@@ -50,6 +50,20 @@ export default function HomePage() {
           </p>
           <HomeHeroSearch />
         </div>
+        {/* Wide screens only: the hero's right half, so a large screen is not half empty. */}
+        <div className="ap-hero__visual" aria-hidden="true">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/illustrations/banner1.webp" alt="" />
+          <span className="ap-hero__chip ap-hero__chip--a">
+            <IconShieldCheck size={16} /> Paiement protégé jusqu’à votre validation
+          </span>
+          <span className="ap-hero__chip ap-hero__chip--b">
+            <IconUserCheck size={16} /> Réparateurs vérifiés
+          </span>
+          <span className="ap-hero__chip ap-hero__chip--c">
+            <IconCompare size={16} /> Plusieurs offres, vous choisissez
+          </span>
+        </div>
       </section>
 
       <HomePersonal slot="active" />

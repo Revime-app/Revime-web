@@ -6255,3 +6255,307 @@ button.ap-back {
   font-size: 12px;
   color: var(--faint);
 }
+
+/* ---------- Colis : prix Boxtal, adresse, point relais, bordereau, suivi ---------- */
+.ap-choice--btn {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+}
+.ap-parcel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 16px;
+  border-radius: var(--r-field);
+  background: var(--page);
+}
+.ap-parcel h3,
+.ap-relay h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.ap-parcel .ap-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ap-chipbtn {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ap-chipbtn[data-active] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.ap-parcel__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.ap-parcel__options,
+.ap-relay__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ap-parcel__insure small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.ap-shipaddr__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ap-shipaddr__grid > :first-child {
+  grid-column: 1 / -1;
+}
+.ap-relay {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ap-relay__list {
+  max-height: 380px;
+  overflow-y: auto;
+}
+.ap-addr {
+  margin: 8px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--page);
+  font-weight: 600;
+  white-space: pre-line;
+}
+.ap-track__events {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ap-track__events p {
+  margin: 0;
+}
+.ap-track__events ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .ap-parcel__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ap-shipaddr__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Messages : bloquer, signaler ---------- */
+.ap-thread__menu {
+  position: relative;
+  margin-left: auto;
+}
+.ap-iconbtn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ap-iconbtn:hover {
+  background: var(--page);
+}
+.ap-popmenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 12px 30px rgba(1, 5, 36, 0.14);
+}
+.ap-popmenu p {
+  margin: 6px 10px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ap-popmenu button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ap-popmenu button:hover {
+  background: var(--page);
+}
+.ap-popmenu__muted {
+  color: var(--muted) !important;
+}
+.ap-thread__head > .ap-thread__menu {
+  flex: none;
+  min-width: 0;
+  display: block;
+}
+
+/* ---------- Grand écran : utiliser la largeur, pas de grands vides ---------- */
+.ap-hero__visual {
+  display: none;
+}
+@media (min-width: 1100px) {
+  :root,
+  .ap,
+  .ap-auth {
+    --max: 1360px;
+  }
+  .ap-header__in,
+  .ap-main {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .ap-hero--solo {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    max-width: none;
+    gap: 40px;
+  }
+  .ap-hero__visual {
+    position: relative;
+    display: block;
+    min-height: 420px;
+    border-radius: 32px;
+    background: radial-gradient(120% 120% at 70% 20%, var(--accent-soft) 0%, #fff 70%);
+    overflow: visible;
+  }
+  .ap-hero__visual img {
+    position: absolute;
+    inset: 8% 4% 8% 4%;
+    width: 92%;
+    height: 84%;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 40px rgba(1, 5, 36, 0.18));
+    animation: ap-float 7s ease-in-out infinite;
+  }
+  .ap-hero__chip {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 10px 30px rgba(1, 5, 36, 0.12);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .ap-hero__chip svg {
+    color: var(--accent);
+  }
+  .ap-hero__chip--a {
+    left: -18px;
+    top: 14%;
+  }
+  .ap-hero__chip--b {
+    right: -10px;
+    top: 46%;
+  }
+  .ap-hero__chip--c {
+    left: 8%;
+    bottom: 6%;
+  }
+  /* Lists of cards become two columns. */
+  .ap-cardgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .ap-cardgrid > * {
+    margin: 0;
+  }
+  /* Paramètres: the sections side by side instead of one long column. */
+  .ap-settings {
+    max-width: none;
+  }
+  .ap-settings:has(> .ap-set ~ .ap-set ~ .ap-set) {
+    column-count: 2;
+    column-gap: 24px;
+  }
+  .ap-settings > .ap-title,
+  .ap-settings > header,
+  .ap-settings > h1,
+  .ap-settings > p.ap-muted {
+    column-span: all;
+  }
+  .ap-settings > * {
+    break-inside: avoid;
+  }
+  .ap-narrow {
+    max-width: 880px;
+  }
+}
+@media (min-width: 1500px) {
+  :root,
+  .ap,
+  .ap-auth {
+    --max: 1520px;
+  }
+  .ap-grid--tiles,
+  .ap-grid--rep {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1800px) {
+  .ap-cardgrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@keyframes ap-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-hero__visual img {
+    animation: none;
+  }
+}
+.ap-demo--preprod {
+  background: #b54708;
+}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Spotlight } from './Spotlight';
 import { NotifBell } from './NotifBell';
 import { usePathname } from 'next/navigation';
-import { DEMO } from '../../lib/client/config';
+import { DEMO, PREPROD } from '../../lib/client/config';
 import { useSession } from '../../lib/client/session';
 import { IconBriefcase, IconHelp, IconHome, IconMessage, IconPlus, IconSearch, IconUser } from './icons';
 import { SiteFooter } from './SiteFooter';
@@ -50,6 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Aller au contenu
       </a>
       {DEMO && <div className="ap-demo">Aperçu avec des données fictives : rien n’est envoyé.</div>}
+      {PREPROD && !DEMO && (
+        <div className="ap-demo ap-demo--preprod">Pré-production : site de test, paiements en mode test (aucun débit réel).</div>
+      )}
 
       <header className="ap-header">
         <div className="ap-header__in">

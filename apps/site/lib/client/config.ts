@@ -7,6 +7,12 @@
  */
 export const DEMO = process.env.NEXT_PUBLIC_DEMO_MODE === '1';
 
+/**
+ * Pré-production: the real API and real data, with Stripe in test mode, kept out of search engines
+ * and announced by a banner. Set NEXT_PUBLIC_PREPROD=1 on the pre-production service only.
+ */
+export const PREPROD = process.env.NEXT_PUBLIC_PREPROD === '1';
+
 const DEMO_KEY = 'revime-demo-signed-in';
 
 export function demoSignedIn(): boolean {

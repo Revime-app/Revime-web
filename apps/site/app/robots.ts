@@ -46,6 +46,8 @@ export const PRIVATE_PATHS = [
 ];
 
 export default function robots(): MetadataRoute.Robots {
+  // Pré-production is never indexed: the real site will be revime.fr.
+  if (process.env.NEXT_PUBLIC_PREPROD === '1') return { rules: [{ userAgent: '*', disallow: '/' }] };
   return {
     rules: [{ userAgent: '*', allow: '/', disallow: PRIVATE_PATHS }],
     sitemap: absoluteUrl('/sitemap.xml'),

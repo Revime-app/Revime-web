@@ -21,12 +21,13 @@ import { useApi } from '../../../../../lib/client/use-api';
 import { SuccessMark } from '../../../../../components/app/SuccessMark';
 import { IconShieldCheck, IconStar } from '../../../../../components/app/icons';
 import { Loader, PageTitle, euroFmt } from '../../../../../components/app/ui';
+import { CommandeDelivery } from '../../../../../components/app/CommandeDelivery';
 
 /**
  * One réparation, as both parties see it (the app's `commande/[id]`): the steps, the money, and
  * the one thing this person can do next. The rules come from @revime/shared (`canAdvance`,
  * `canValidate`, `labelReady`), so the site offers exactly the buttons the app offers.
- * Cancellation (`/annulation`) and disputes (`/litige`) as in the app; parcel labels stay in the app.
+ * Cancellation (`/annulation`), disputes (`/litige`) and the parcel (address, relay point, label, tracking) as in the app.
  */
 const DELIVERY_LABEL = { HOME: 'À domicile', WORKSHOP: 'En atelier', PARCEL: 'Par colis' } as const;
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
@@ -225,10 +226,9 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
                 </li>
               ))}
             </ol>
-            {c.delivery === 'PARCEL' && (
-              <p className="ap-hint">Adresses, étiquettes et points relais du colis : dans l’appli REVIME, avec le même compte.</p>
-            )}
           </section>
+
+          <CommandeDelivery c={c} role={role} quoting={Boolean(me?.shippingQuotesEnabled)} onChange={res.reload} />
 
           {role === 'CLIENT' && step === 'RELEASED' && !c.reviewed && !reviewed && <Review id={c.id} onDone={() => setReviewed(true)} />}
           {reviewed && <p className="ap-published">Merci, votre avis est publié.</p>}

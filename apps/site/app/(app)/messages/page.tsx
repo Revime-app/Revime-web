@@ -5,12 +5,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   MESSAGE_BODY_MAX,
+  REPORT_REASONS,
+  REPORT_REASON_LABEL,
+  type ReportReason,
   type ConversationDto,
   type ConversationListItem,
   type MessageDto,
   type SendMessageInput,
 } from '@revime/shared';
-import { api, errorMessage } from '../../../lib/client/api';
+import { api, ApiError, errorMessage } from '../../../lib/client/api';
 import { useRequireSession } from '../../../lib/client/session';
 import { IconArrowLeft, IconCamera, IconMessage, IconShieldCheck } from '../../../components/app/icons';
 import { Loader, euroFmt, initials } from '../../../components/app/ui';
@@ -128,6 +131,9 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [menu, setMenu] = useState<'closed' | 'open' | 'report'>('closed');
+  const [notice, setNotice] = useState<string | null>(null);
+  const [acting, setActing] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const count = thread.data?.messages.length ?? 0;
   const readFor = useRef<string | null>(null);
@@ -146,6 +152,35 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
   const t = thread.data;
   const blocked = t.blocked?.active ?? false;
   const canSend = messagingEnabled && !blocked && (text.trim().length > 0 || file !== null) && !busy;
+
+  // The app's « … » sheet (conversation/[id].tsx): Bloquer / Débloquer, Signaler with a reason.
+  async function moderate(kind: 'block' | 'unblock' | ReportReason) {
+    setMenu('closed');
+    setError(null);
+    setNotice(null);
+    setActing(true);
+    try {
+      if (kind === 'block') await api.post('/blocks', { userId: t.counterpartUserId });
+      else if (kind === 'unblock') await api.del(`/blocks/${t.counterpartUserId}`);
+      else {
+        await api.post(`/conversations/${id}/report`, { reason: kind });
+        setNotice('Votre signalement a été transmis à notre équipe.');
+      }
+      thread.refresh();
+    } catch (err) {
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : kind === 'block'
+            ? "Le blocage n'a pas pu être enregistré."
+            : kind === 'unblock'
+              ? "Le déblocage n'a pas pu être enregistré."
+              : "Votre signalement n'a pas pu être envoyé.",
+      );
+    } finally {
+      setActing(false);
+    }
+  }
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
@@ -195,7 +230,44 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
         {t.demandeId && (
           <Link href={`/mes-demandes/${t.demandeId}`} className="ap-btn ap-btn--secondary ap-btn--sm">Voir la demande</Link>
         )}
+        <div className="ap-thread__menu">
+          <button
+            type="button"
+            className="ap-iconbtn"
+            aria-label="Plus d'options"
+            aria-expanded={menu !== 'closed'}
+            onClick={() => setMenu(menu === 'closed' ? 'open' : 'closed')}
+            disabled={acting}
+          >
+            ⋯
+          </button>
+          {menu === 'open' && (
+            <div className="ap-popmenu" role="menu">
+              <button type="button" role="menuitem" onClick={() => void moderate(t.blocked?.byMe ? 'unblock' : 'block')}>
+                {t.blocked?.byMe ? 'Débloquer' : 'Bloquer'}
+              </button>
+              <button type="button" role="menuitem" onClick={() => setMenu('report')}>
+                Signaler
+              </button>
+            </div>
+          )}
+          {menu === 'report' && (
+            <div className="ap-popmenu" role="menu" aria-label="Motif du signalement">
+              <p>Pourquoi signalez-vous cette conversation ?</p>
+              {REPORT_REASONS.map((r) => (
+                <button key={r} type="button" role="menuitem" onClick={() => void moderate(r)}>
+                  {REPORT_REASON_LABEL[r]}
+                </button>
+              ))}
+              <button type="button" role="menuitem" className="ap-popmenu__muted" onClick={() => setMenu('closed')}>
+                Annuler
+              </button>
+            </div>
+          )}
+        </div>
       </header>
+      {notice && <p className="ap-published" role="status">{notice}</p>}
+      {error && blocked && <p className="ap-error" role="alert">{error}</p>}
 
       {t.offerRecap && (
         <div className="ap-thread__recap">
@@ -217,6 +289,14 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
       {blocked ? (
         <p className="ap-thread__closed">
           {t.blocked.byMe ? 'Vous avez bloqué cette personne.' : 'Vous ne pouvez plus échanger avec cette personne.'}
+          {t.blocked.byMe && (
+            <>
+              {' '}
+              <button type="button" className="ap-link" onClick={() => void moderate('unblock')} disabled={acting}>
+                Débloquer
+              </button>
+            </>
+          )}
         </p>
       ) : !messagingEnabled ? (
         <p className="ap-thread__closed">La messagerie est momentanément indisponible. Réessayez un peu plus tard.</p>

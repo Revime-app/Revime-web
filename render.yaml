@@ -264,7 +264,7 @@ services:
         sync: false
       # The website's addresses, trusted by Better Auth and used for its return links.
       - key: SITE_ORIGIN
-        value: https://revime-site-ookw.onrender.com,https://revime.fr,https://www.revime.fr
+        value: https://revime-site-ookw.onrender.com,https://preprod.revime.fr,https://revime.fr,https://www.revime.fr
       # ═══════════════════════════════════════════════════════════════════════════
       # LIVRAISON BOXTAL (spec docs/superpowers/specs/2026-09-04-livraison-boxtal-design.md §12).
       # ✅ FLIPPED TO `boxtal` ON THE LIVE SERVICE 2026-09-15 06:49:18 UTC, through the Render MCP on
@@ -813,9 +813,10 @@ services:
     branch: main
     autoDeploy: true
     healthCheckPath: /
+    # Pré-production for now (Stripe in test mode, not indexed). For the launch: point revime.fr here,
+    # set NEXT_PUBLIC_SITE_URL to https://revime.fr and remove NEXT_PUBLIC_PREPROD.
     domains:
-      - revime.fr
-      - www.revime.fr
+      - preprod.revime.fr
     buildCommand: npm ci --include=dev && npm run build -w @revime/tokens && npm run build -w @revime/shared && npm run build -w @revime/site
     startCommand: npm run start -w @revime/site
     envVars:
@@ -825,4 +826,6 @@ services:
       - key: API_URL
         sync: false
       - key: NEXT_PUBLIC_SITE_URL
-        value: https://revime.fr
+        value: https://preprod.revime.fr
+      - key: NEXT_PUBLIC_PREPROD
+        value: "1"

@@ -51,7 +51,7 @@ export default function MesDemandesPage() {
           </Link>
         </div>
       )}
-      <div className="ap-stack">
+      <div className="ap-stack ap-cardgrid">
         {list.map((d) => (
           <MyDemandeRow key={d.id} d={d} />
         ))}
