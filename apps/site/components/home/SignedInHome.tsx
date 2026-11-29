@@ -258,10 +258,10 @@ export function SignedInHome() {
         <section className="in" style={{ paddingTop: 44 }}>
           <div className="head">
             <div>
-              <h2 style={{ fontSize: 28 }}>Mes réparations en cours</h2>
+              <h2 style={{ fontSize: 28 }}>Mes demandes en cours</h2>
               <p>Où en est chaque demande, et qui doit agir.</p>
             </div>
-            <Link href="/mes-demandes" className="more">Toutes mes réparations ({list.length})<Huge name="ArrowRight01" size={18} /></Link>
+            <Link href="/mes-demandes" className="more">Mes réparations<Huge name="ArrowRight01" size={18} /></Link>
           </div>
           <div className="rqs v3-stagger">
             {active.slice(0, 4).map((d) => <ReqCard key={d.id} d={d} />)}

@@ -123,8 +123,8 @@ export default function CommentCaMarche() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
               <Crumb here="Comment ça marche" />
               <div className="seg2">
-                <a href="#client" className="on"><Ic n="User" s={18} />Je fais réparer</a>
-                <a href="#reparateur"><Ic n="Wrench01" s={18} />Je répare</a>
+                <Link href="/comment-ca-marche" className="on" aria-current="page"><Ic n="User" s={18} />Je fais réparer</Link>
+                <Link href="/comment-ca-marche/reparateur"><Ic n="Wrench01" s={18} />Je répare</Link>
               </div>
               <h1 className="rise">Vous décrivez la panne. Les réparateurs viennent à vous.</h1>
               <p className="lead rise d1">Fini les appels à cinq ateliers. Vous publiez une demande, vous comparez les offres, et vous ne payez le réparateur qu’une fois la réparation validée.</p>
@@ -251,29 +251,6 @@ export default function CommentCaMarche() {
           </div>
         </section>
       </div>
-
-      <section className="in sec" id="reparateur">
-        <div className="head">
-          <div>
-            <h2>Et côté réparateur ?</h2>
-            <p>Le même parcours, vu de l’autre côté.</p>
-          </div>
-          <Link href="/devenir-reparateur" className="more">Devenir réparateur<Ic n="ArrowRight01" s={18} /></Link>
-        </div>
-        <div className="prow v3-stagger">
-          {[
-            ['Notification03', 'Il reçoit les demandes de sa zone', 'Filtrées par catégorie et par distance, avec photos et description.'],
-            ['Invoice01', 'Il envoie son offre', 'Un prix, un délai, un mode. Le client compare et choisit.'],
-            ['Wallet01', 'Il est payé à la validation', 'L’argent est bloqué dès le paiement : il sait qu’il sera payé.'],
-          ].map(([n, t, d]) => (
-            <div key={t} className="card lift">
-              <span className="sq sq-navysoft"><Ic n={n!} s={22} /></span>
-              <h3>{t}</h3>
-              <p className="grey" style={{ fontSize: 15, lineHeight: 1.5 }}>{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
 
       <Faq
         items={[

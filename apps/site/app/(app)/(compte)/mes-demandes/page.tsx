@@ -12,6 +12,13 @@ import { Stepper, Thumb } from '../../../../components/home/SignedInHome';
 
 const isPrivate = (d: DemandeListItem) => Boolean(d.isPrivate || d.quoteRequest);
 
+/**
+ * « Mes réparations » starts once paid (validated 30/11/2026): a demande waiting for offers, being
+ * compared or with its offer chosen but not paid lives in « Mes offres reçues ». A commande that
+ * was abandoned before payment is not a repair either.
+ */
+const isPaid = (d: DemandeListItem) => Boolean(d.commande && d.commande.status !== 'PENDING_PAYMENT' && d.commande.status !== 'ABANDONED');
+
 /** The app's « Mes réparations » filters: Toutes, Publiques, Devis privés. */
 const FILTERS = [
   { key: 'toutes', label: 'Toutes', test: () => true },
@@ -82,7 +89,8 @@ export default function MesDemandesPage() {
   const [q, setQ] = useState('');
   if (!me) return <Loader />;
   const active = FILTERS.find((f) => f.key === filter)!;
-  const all = demandes.data ?? [];
+  const all = (demandes.data ?? []).filter(isPaid);
+  const notPaid = (demandes.data ?? []).filter((d) => !isPaid(d) && d.status !== 'CANCELLED').length;
   const list = all.filter(active.test).filter((d) => !q || d.title.toLowerCase().includes(q.toLowerCase()));
   const yours = list.filter((d) => nextStep(d)?.who === 'you');
   const waiting = list.filter((d) => nextStep(d)?.who === 'them');
@@ -93,7 +101,7 @@ export default function MesDemandesPage() {
       <section className="ptitle" style={{ paddingTop: 4 }}>
         <div>
           <h1>Mes réparations</h1>
-          <p>Suivez chaque demande, de la publication au paiement. Les mêmes que dans l’appli.</p>
+          <p>Les réparations payées, du paiement jusqu’au versement au réparateur.</p>
         </div>
         <Link href="/publier" className="btn btn-red"><Huge name="PlusSign" size={18} />Nouvelle demande</Link>
       </section>
@@ -111,7 +119,7 @@ export default function MesDemandesPage() {
             }}
           >
             {f.label}
-            {demandes.data && <span className="c">{demandes.data.filter(f.test).length}</span>}
+            {demandes.data && <span className="c">{all.filter(f.test).length}</span>}
           </a>
         ))}
       </nav>
@@ -123,14 +131,25 @@ export default function MesDemandesPage() {
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher une réparation" aria-label="Rechercher une réparation" />
             </label>
           </div>
+          {notPaid > 0 && (
+            <Link href="/offres-recues" className="card v3-tooffers">
+              <span className="sq"><Huge name="Invoice01" size={20} /></span>
+              <span style={{ flex: 1 }}>
+                <strong>{notPaid} demande{notPaid > 1 ? 's sont' : ' est'} dans Mes offres reçues</strong>
+                <br />
+                <span className="grey" style={{ fontSize: 14 }}>Celles qui attendent des offres, votre choix ou votre paiement. Elles arrivent ici une fois payées.</span>
+              </span>
+              <Huge name="ArrowRight01" size={20} />
+            </Link>
+          )}
           {demandes.loading && <Loader />}
           {demandes.error && <p className="ap-error">{demandes.error}</p>}
           {!demandes.loading && !demandes.error && list.length === 0 && (
             <div className="empty">
               <span className="sq" style={{ width: 56, height: 56, borderRadius: 18 }}><Huge name="Wrench01" size={26} /></span>
               <div style={{ flex: 1 }}>
-                <h3>{filter === 'privees' ? 'Aucun devis privé' : 'Aucune demande pour l’instant'}</h3>
-                <p className="grey" style={{ marginTop: 4 }}>Publiez une demande pour recevoir les offres des réparateurs de votre zone.</p>
+                <h3>{filter === 'privees' ? 'Aucun devis privé payé' : 'Aucune réparation payée pour l’instant'}</h3>
+                <p className="grey" style={{ marginTop: 4 }}>Une demande arrive ici dès que vous avez payé l’offre choisie. Avant, elle est dans Mes offres reçues.</p>
               </div>
               <Link href="/publier" className="btn btn-red btn-sm">Publier une demande</Link>
             </div>

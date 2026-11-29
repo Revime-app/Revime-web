@@ -756,3 +756,46 @@
   .v3-in .offs div{min-width:0}
   .v3.v3-flat .rr{grid-template-columns:64px minmax(0,1fr)}
 }
+
+/* ---------- Recherche : interrupteur Demandes / Réparateurs, petit et fixe ---------- */
+.ap-seg.v3-sseg { width: auto; align-self: flex-start; }
+.ap-seg.v3-sseg > * { flex: none; min-width: 124px; justify-content: center; text-align: center; padding: 7px 16px; font-size: 14px; display: inline-flex; }
+.v3.v3-flat.v3-pros .list { padding-bottom: 32px; }
+
+/* ---------- Comment ça marche · Je répare ---------- */
+.v3-how.v3-howpro .how-hero::before{background:#eef0f6}
+.v3-how.v3-howpro .seg2 a.on svg{color:#25324f}
+.v3-how.v3-howpro .st .num{background:#25324f;box-shadow:0 0 0 8px #fff,0 0 0 10px #eef0f6}
+.v3-how.v3-howpro .steps::before{background:repeating-linear-gradient(#25324f 0 6px,transparent 6px 14px)}
+.v3-how .fl{display:flex;flex-direction:column;gap:8px}
+.v3-how .fl .it{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:#f6f7fa;animation:ofin-how .7s cubic-bezier(.2,.7,.2,1) both}
+.v3-how .fl .it:nth-child(2){animation-delay:.25s}.v3-how .fl .it:nth-child(3){animation-delay:.5s}
+.v3-how .chk{display:flex;flex-direction:column;gap:8px;list-style:none;margin:6px 0 0;padding:0}
+.v3-how .chk li{display:flex;gap:10px;align-items:center;font-size:14px}
+.v3-how .chk li span.b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid #e6e7eb;flex:none}
+.v3-how .chk li.d span.b{background:#25324f;border-color:#25324f;color:#fff}
+.v3-how .chk li.c span.b{border-color:#f61b39;box-shadow:0 0 0 4px #feedf0}
+.v3-how .bar2{height:8px;border-radius:8px;background:#f1f2f4;overflow:hidden}
+.v3-how .bar2 i{display:block;height:100%;width:75%;background:#25324f;border-radius:8px;animation:v3-grow 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes v3-grow{from{width:0}}
+.v3-how .inp{display:flex;justify-content:space-between;align-items:center;border:1.5px solid #e6e7eb;border-radius:12px;padding:10px 12px;font-size:14px}
+.v3-how .inp strong{font-size:16px}.v3-how .inp.on{border-color:#25324f}
+
+/* ---------- Mes offres reçues : liste puis détail ---------- */
+.v3-acc .olist{display:flex;flex-direction:column;gap:12px}
+.v3-acc .orow{display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;gap:18px;align-items:center;padding:16px 18px;border-radius:22px;text-decoration:none;color:#010524}
+.v3-acc .orow.new{border-color:#f61b39;box-shadow:0 0 0 1px #f61b39 inset}
+.v3-acc .orow .rng{text-align:right;font-size:14px;color:#4b5161}
+.v3-acc .orow .rng strong{display:block;font-size:18px;color:#010524}
+.v3-acc .orow .avs{display:flex}
+.v3-acc .v3-avmini{width:30px;height:30px;border-radius:50%;border:2px solid #fff;margin-left:-8px;background:#25324f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.v3-acc .backl{display:inline-flex;gap:6px;align-items:center;font-weight:700;color:#010524;text-decoration:none;font-size:15px;margin-bottom:12px}
+@media (max-width:700px){
+  .v3-acc .orow{grid-template-columns:60px minmax(0,1fr);gap:12px;padding:14px}
+  .v3-acc .orow .rng{grid-column:2;text-align:left}
+  .v3-acc .orow .avs{justify-content:flex-start!important}
+  .v3-acc .orow .chev{display:none}
+}
+.v3-acc .v3-tooffers{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;text-decoration:none;color:#010524;margin-bottom:6px;background:#fff5f6;border-color:#f3d3d9}
+.v3-acc .rr .stp span{font-size:0;overflow:visible}
+.v3-acc .rr .stp span.c{font-size:10.5px;color:#f61b39}

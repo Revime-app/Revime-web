@@ -68,6 +68,7 @@ function DemandeSheet({ d, onClose }: { d: PublicDemandeView; onClose: () => voi
 
 export function DemandeBrowse() {
   const f = useBrowseFilters();
+  const { status } = useSession();
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<PublicDemandeView[]>([]);
   const [open, setOpen] = useState<PublicDemandeView | null>(null);
@@ -87,7 +88,7 @@ export function DemandeBrowse() {
   return (
     <div className="ap-page">
       <div className="ap-browse-head">
-        <h1>Demandes en cours</h1>
+        <h1>{status === 'in' ? 'Recherche' : 'Demandes en cours'}</h1>
         <SearchTabs />
       </div>
       <FilterBar f={f} placeholder="Objet ou panne" />

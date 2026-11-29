@@ -7,7 +7,10 @@ import type { CategoryDto } from '@revime/shared';
 import { useApi } from '../../lib/client/use-api';
 import { IconSearch } from './icons';
 
-/** Réparateurs and Demandes are the two halves of the app's « Recherche » tab. */
+/**
+ * Réparateurs and Demandes are the two halves of the app's « Recherche » tab. Small and fixed in
+ * size, under the same title on both pages, so switching never moves it (validated 30/11/2026).
+ */
 export function SearchTabs() {
   const pathname = usePathname();
   const params = useSearchParams();
@@ -18,7 +21,7 @@ export function SearchTabs() {
   }
   const qs = keep.toString() ? `?${keep}` : '';
   return (
-    <div className="ap-seg ap-seg--wide" role="tablist" aria-label="Rechercher">
+    <div className="ap-seg v3-sseg" role="tablist" aria-label="Rechercher">
       <Link role="tab" aria-selected={pathname.startsWith('/demandes')} href={`/demandes${qs}`}>
         Demandes
       </Link>

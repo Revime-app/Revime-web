@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { VERIFIED_BADGE_LABEL, type DirectoryCardDto } from '@revime/shared';
 import { useApi } from '../../../lib/client/use-api';
 import { useSession } from '../../../lib/client/session';
-import { SearchTabs, useBrowseFilters } from '../../../components/app/Browse';
+import { FilterBar, SearchTabs, useBrowseFilters } from '../../../components/app/Browse';
 import { Loader, initials } from '../../../components/app/ui';
 import { Crumb, EndCta, Ic, StarsRow } from '../../../components/v3/ui';
 
@@ -94,6 +94,58 @@ export function RepairerDirectory() {
   const first = data.slice(0, 3);
   const rest = data.slice(3);
 
+  // Signed in: the app's « Recherche » tab - same title, same small switch and same filter bar as
+  // the Demandes half, so the switch stays exactly in place between the two pages.
+  if (status === 'in') {
+    return (
+      <div className="ap-page">
+        <div className="ap-browse-head">
+          <h1>Recherche</h1>
+          <SearchTabs />
+        </div>
+        <FilterBar f={f} placeholder="Objet, panne ou nom du réparateur">
+          <div className="ap-filters__row">
+            <label className="ap-inline">
+              <span>Près de</span>
+              <input
+                inputMode="numeric"
+                maxLength={5}
+                placeholder="Code postal"
+                defaultValue={near ?? ''}
+                onBlur={(e) => f.set({ cp: /^\d{5}$/.test(e.target.value) ? e.target.value : null })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                }}
+              />
+            </label>
+            <label className="ap-inline">
+              <span>Trier</span>
+              <select value={sort} onChange={(e) => f.set({ tri: e.target.value === 'note' ? null : e.target.value })}>
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value} disabled={s.value === 'distance' && !near}>{s.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </FilterBar>
+        {list.loading && <Loader />}
+        {list.error && <p className="ap-error">{list.error}</p>}
+        {!list.loading && !list.error && (
+          <p className="ap-count">
+            {data.length} réparateur{data.length > 1 ? 's' : ''}
+            {f.selectedLabel ? ` · ${f.selectedLabel}` : ''}
+            {f.q ? ` · « ${f.q} »` : ''}
+          </p>
+        )}
+        <div className="v3 v3-flat v3-pros">
+          <div className="list v3-stagger">
+            {data.map((r, i) => <RepCard key={r.userId} r={r} i={i} />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="v3 v3-pros">
       <section className="pros-hero">
@@ -119,7 +171,6 @@ export function RepairerDirectory() {
             </label>
             <button className="btn btn-red" style={{ borderRadius: 16 }}>Rechercher</button>
           </form>
-          {status === 'in' && <SearchTabs />}
         </div>
       </section>
 
