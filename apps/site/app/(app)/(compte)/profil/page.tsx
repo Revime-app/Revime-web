@@ -104,45 +104,70 @@ export default function ProfilPage() {
   return (
     <div className="ap-page">
       <h1 className="ap-sr">Profil</h1>
-      <section className="ap-idcard">
-        <div className="ap-idcard__top">
-          {avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="ap-idcard__av ap-idcard__av--img" src={avatar} alt="" />
-          ) : (
-            <span className="ap-idcard__av" aria-hidden="true">
-              {initials(name)}
-            </span>
-          )}
-          <div>
-            <strong>{pro && me.repairer?.displayName ? me.repairer.displayName : name}</strong>
-            <span>@{me.username}</span>
-            <span className="ap-idcard__role">{pro ? 'Réparateur' : 'Client'}</span>
+      <div className="v3 v3-flat v3-in v3-acc">
+        <section className="pban" style={pro ? { background: '#25324f', borderRadius: 28 } : { borderRadius: 28 }}>
+          <div className="in" style={{ paddingLeft: 28, paddingRight: 28 }}>
+            {avatar ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img className="bigav" src={avatar} alt="" style={{ objectFit: 'cover' }} />
+            ) : (
+              <span className="bigav" aria-hidden="true" style={pro ? { color: '#25324f' } : undefined}>
+                {initials(name)}
+              </span>
+            )}
+            <div>
+              <h2 style={{ color: '#fff', fontSize: 30 }}>{pro && me.repairer?.displayName ? me.repairer.displayName : name}</h2>
+              <p style={{ marginTop: 4 }}>
+                @{me.username} · {pro ? 'Réparateur' : 'Client'}
+              </p>
+            </div>
+            {!pro && (
+              <div className="pstats">
+                <div>
+                  <strong>{mine.data ? list.length : '–'}</strong>
+                  <span>Demandes</span>
+                </div>
+                <div>
+                  <strong>{mine.data ? inProgress : '–'}</strong>
+                  <span>En cours</span>
+                </div>
+                <div>
+                  <strong>{mine.data ? list.filter((d) => d.status === 'DONE').length : '–'}</strong>
+                  <span>Terminées</span>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-        {!pro && (
-          <dl className="ap-idcard__stats">
-            <div>
-              <dt>Demandes</dt>
-              <dd>{mine.data ? list.length : '–'}</dd>
-            </div>
-            <div>
-              <dt>En cours</dt>
-              <dd>{mine.data ? inProgress : '–'}</dd>
-            </div>
-          </dl>
-        )}
-      </section>
+        </section>
 
-      {checks.length > 0 && (
-        <ul className="ap-checks">
-          {checks.map((c) => (
-            <li key={c}>
-              <IconBadgeCheck size={18} /> {c}
-            </li>
-          ))}
-        </ul>
-      )}
+        {checks.length > 0 && (
+          <div className="vpills">
+            {checks.map((c) => (
+              <span key={c} className="vp">
+                <IconBadgeCheck size={18} /> {c}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <h2 style={{ fontSize: 24, margin: '26px 0 14px' }}>Raccourcis</h2>
+        <nav className="shg v3-stagger" aria-label="Raccourcis">
+          {(pro ? PRO_LINKS : ACCOUNT_LINKS)
+            .filter((l) => l.href !== '/profil')
+            .map(({ href, label, sub, icon: Icon }) => (
+              <Link key={href} href={href} className="sh card lift">
+                <span className="sq">
+                  <Icon size={24} />
+                </span>
+                <span className="ar">
+                  <IconChevronRight size={20} />
+                </span>
+                <h3>{label}</h3>
+                <p>{sub}</p>
+              </Link>
+            ))}
+        </nav>
+      </div>
 
       {pro ? <RepairerBlocks /> : <AvatarEditor me={me} />}
 
@@ -150,22 +175,6 @@ export default function ProfilPage() {
         <h2 className="ap-eyebrow-h">Mode</h2>
         <ModeSwitch />
       </div>
-
-      <h2 className="ap-eyebrow-h ap-only-phone">Raccourcis</h2>
-      <nav className="ap-shortcuts ap-only-phone" aria-label="Raccourcis">
-        {(pro ? PRO_LINKS : ACCOUNT_LINKS)
-          .filter((l) => l.href !== '/profil')
-          .map(({ href, label, sub, icon: Icon }) => (
-            <Link key={href} href={href}>
-              <span className="ap-shortcuts__ic">
-                <Icon size={22} />
-              </span>
-              <IconChevronRight size={18} className="ap-shortcuts__chev" />
-              <strong>{label}</strong>
-              <span>{sub}</span>
-            </Link>
-          ))}
-      </nav>
 
       <SettingsSection title="Mon compte">
         <SettingsRow label="E-mail" value={me.email} href="/parametres/compte" />

@@ -7,7 +7,13 @@ import { NotifBell } from './NotifBell';
 import { usePathname } from 'next/navigation';
 import { DEMO, PREPROD } from '../../lib/client/config';
 import { useSession } from '../../lib/client/session';
+import type { ConversationListItem, ReceivedOfferListItem } from '@revime/shared';
 import { IconBriefcase, IconHome, IconMessage, IconPlus, IconSearch, IconUser } from './icons';
+import { AccountMenu } from './AccountMenu';
+import { Huge } from './huge';
+import { useReveal } from './useReveal';
+import { useApi } from '../../lib/client/use-api';
+import '../v3/v3.css';
 import { SiteFooter } from './SiteFooter';
 
 function isOn(pathname: string, href: string) {
@@ -35,15 +41,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/comment-ca-marche', label: 'Comment ça marche', icon: null, on: isOn(pathname, '/comment-ca-marche'), cls: undefined },
     { href: '/devenir-reparateur', label: 'Devenir réparateur', icon: null, on: isOn(pathname, '/devenir-reparateur'), cls: undefined },
   ];
-  /** Signed in: the app's tab bar, word for word (Accueil, Recherche, Messages, Profil). */
+  const counts = useHeaderCounts(signedIn, pro);
+  /**
+   * Signed in: the app's words (Accueil, Recherche, Messages) plus « Mes offres reçues », the
+   * client's most visited place. Favoris, the bell and the account sit at the right as icons, and
+   * the round avatar opens Mon profil, Mes réparations, Paramètres (validated mockup, 29/11/2026).
+   */
   const memberTabs = [
-    { href: pro ? '/tableau-de-bord' : '/', label: 'Accueil', icon: IconHome, on: pathname === '/' || isOn(pathname, '/tableau-de-bord'), cls: undefined },
-    { href: pro ? '/demandes' : '/reparateurs', label: 'Recherche', icon: IconSearch, on: searching, cls: undefined },
-    { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined },
-    { href: '/profil', label: 'Profil', icon: IconUser, on: inAccount, cls: undefined },
+    { href: pro ? '/tableau-de-bord' : '/', label: 'Accueil', icon: IconHome, on: pathname === '/' || isOn(pathname, '/tableau-de-bord'), cls: undefined, n: 0 },
+    { href: pro ? '/demandes' : '/reparateurs', label: 'Recherche', icon: IconSearch, on: searching, cls: undefined, n: 0 },
+    ...(pro
+      ? [{ href: '/mes-propositions', label: 'Mes propositions', icon: IconBriefcase, on: isOn(pathname, '/mes-propositions'), cls: undefined, n: 0 }]
+      : [{ href: '/offres-recues', label: 'Mes offres reçues', icon: IconInboxH, on: isOn(pathname, '/offres-recues'), cls: undefined, n: counts.offers }]),
+    { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined, n: counts.unread },
   ];
 
   const hidden = useHideOnScroll();
+  useReveal(pathname);
 
   return (
     <div className="ap" data-mode={pro ? 'pro' : undefined}>
@@ -65,14 +79,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {signedIn && <span className={pro ? 'ap-modebadge ap-modebadge--pro' : 'ap-modebadge'}>{pro ? 'Réparateur' : 'Client'}</span>}
           </Link>
           <nav className={pro ? 'ap-nav ap-nav--pro' : 'ap-nav'} aria-label="Principale">
-            {(signedIn ? memberTabs : visitorTabs).map(({ href, label, icon: Icon, on, cls }) => (
+            {(signedIn ? memberTabs : visitorTabs.map((t) => ({ ...t, n: 0 }))).map(({ href, label, icon: Icon, on, cls, n }) => (
               <Link key={label} href={href} className={cls} aria-current={on ? 'page' : undefined}>
                 {Icon && <Icon size={19} />} {label}
+                {n > 0 && <span className="v3-navn" aria-label={`${n} nouveau${n > 1 ? 'x' : ''}`}>{n > 9 ? '9+' : n}</span>}
               </Link>
             ))}
           </nav>
           <div className="ap-header__end">
+            {signedIn && !pro && (
+              <Link href="/favoris" className={isOn(pathname, '/favoris') ? 'v3-ico is-on' : 'v3-ico'} aria-label="Mes favoris" title="Mes favoris">
+                <Huge name="Favourite" size={22} />
+              </Link>
+            )}
             <NotifBell />
+            {signedIn && <AccountMenu />}
             {status === 'out' && (
               <Link href={`/connexion?suite=${encodeURIComponent(pathname)}`} className="ap-login">
                 Se connecter
@@ -131,6 +152,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
     </div>
   );
+}
+
+function IconInboxH({ size = 19 }: { size?: number }) {
+  return <Huge name="Invoice01" size={size} />;
+}
+
+/**
+ * The two numbers of the top bar: offers waiting for the client, and unread messages in the
+ * current mode. Read from the same API as the app, every minute while the tab is visible, so an
+ * offer that arrives on the phone shows here too.
+ */
+function useHeaderCounts(signedIn: boolean, pro: boolean) {
+  const offers = useApi<ReceivedOfferListItem[]>(signedIn && !pro ? '/offers/received' : null, { refreshMs: 60_000 });
+  const convs = useApi<ConversationListItem[]>(signedIn ? '/conversations' : null, { refreshMs: 60_000 });
+  const role = pro ? 'REPAIRER' : 'CLIENT';
+  const unread = (convs.data ?? []).filter((c) => !c.userRole || c.userRole === role).reduce((a, c) => a + c.unread, 0);
+  return { offers: offers.data?.length ?? 0, unread };
 }
 
 /**

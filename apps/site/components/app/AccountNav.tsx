@@ -51,6 +51,9 @@ export function AccountNav() {
   const router = useRouter();
   const { me, signOut } = useSession();
   const name = me ? [me.firstName, me.lastName].filter(Boolean).join(' ') || me.username : '';
+  // Client mode: the top bar and the account menu already lead everywhere (mockup of 29/11/2026),
+  // so the page takes the full width. The réparateur keeps his column of rubriques.
+  if (me?.profile.activeMode !== 'REPAIRER') return null;
   return (
     <aside className={me?.profile.activeMode === 'REPAIRER' ? 'ap-acnav ap-acnav--pro' : 'ap-acnav'} aria-label="Mon espace">
       {me && (

@@ -8,6 +8,7 @@ import { HomePersonal } from './HomeIslands';
 import { HomeDemandes, HomeQuickStart, HomeRepairers } from '../../components/home/HomeV2';
 import { SCENE0, SCENE1, SCENE2, CARDS } from '../../components/home/home-scenes';
 import { SAMPLE_GUIDES, SAMPLE_REVIEWS, SAMPLE_STATS, SHOW_SAMPLE } from '../../components/home/home-sample';
+import { HomeSwitch } from '../../components/home/SignedInHome';
 import '../../components/home/home.css';
 
 export const metadata: Metadata = buildMetadata({
@@ -64,6 +65,7 @@ function Stars({ size = 14 }: { size?: number }) {
  */
 export default function HomePage() {
   return (
+    <HomeSwitch>
     <div className="hm">
       <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
 
@@ -414,5 +416,7 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+    </HomeSwitch>
+
   );
 }

@@ -343,6 +343,9 @@ function Inbox() {
   const current = useSearchParams().get('c');
   const list = usePoll<ConversationListItem[]>(me ? '/conversations' : null, LIST_MS);
   const router = useRouter();
+  const [onlyUnread, setOnlyUnread] = useState(false);
+  const unreadCount = (list.data ?? []).filter((c) => c.unread > 0).length;
+  const shown = onlyUnread ? list.data?.filter((c) => c.unread > 0) : list.data;
 
   // Desktop: open the latest conversation rather than an empty right pane.
   useEffect(() => {
@@ -356,7 +359,13 @@ function Inbox() {
     <div className="ap-page ap-messages" data-open={current ? '' : undefined}>
       <aside className="ap-messages__list">
         <h1>Messages</h1>
-        {list.error && !list.data ? <p className="ap-error">{list.error}</p> : <List items={list.data} current={current} />}
+        <div className="v3-chips" role="tablist" aria-label="Filtrer les conversations">
+          <button type="button" role="tab" aria-selected={!onlyUnread} onClick={() => setOnlyUnread(false)}>Tous</button>
+          <button type="button" role="tab" aria-selected={onlyUnread} onClick={() => setOnlyUnread(true)}>
+            Non lus{unreadCount > 0 ? ` · ${unreadCount}` : ''}
+          </button>
+        </div>
+        {list.error && !list.data ? <p className="ap-error">{list.error}</p> : <List items={shown} current={current} />}
       </aside>
       <div className="ap-messages__thread">
         {current ? (
