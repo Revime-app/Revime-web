@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { authClient } from '../../lib/client/auth';
 import { DEMO, setDemoSignedIn } from '../../lib/client/config';
 import { useSession } from '../../lib/client/session';
+import { Huge } from './huge';
 
 /**
  * Sign-in with the app's account: password, or a code sent by e-mail. Used by /connexion and by
@@ -12,7 +13,9 @@ import { useSession } from '../../lib/client/session';
  */
 export function LoginForm({ onDone }: { onDone: () => void }) {
   const { refresh } = useSession();
-  const [method, setMethod] = useState<'password' | 'code'>('password');
+  // Password only, as in the app's sign-in screen. The e-mail code path stays below for later.
+  const [method] = useState<'password' | 'code'>('password');
+  const [show, setShow] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -55,22 +58,9 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
     else void run(() => authClient.signIn.emailOtp({ email: address, otp: code.trim() }), 'session');
   };
 
-  const pick = (m: 'password' | 'code') => {
-    setMethod(m);
-    setError(null);
-    setCodeSent(false);
-  };
 
   return (
     <form className="ap-form" onSubmit={submit}>
-      <div className="ap-seg" role="tablist" aria-label="Façon de se connecter">
-        <button type="button" role="tab" aria-selected={method === 'password'} onClick={() => pick('password')}>
-          Mot de passe
-        </button>
-        <button type="button" role="tab" aria-selected={method === 'code'} onClick={() => pick('code')}>
-          Code par e-mail
-        </button>
-      </div>
       <label className="ap-field">
         <span>Adresse e-mail</span>
         <input
@@ -85,15 +75,23 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
       {method === 'password' && (
         <label className="ap-field">
           <span>Mot de passe</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <span className="ap-pass">
+            <input
+              type={show ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <button type="button" className="ap-pass__eye" aria-label={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={show} onClick={() => setShow((v) => !v)}>
+              <Huge name="View" size={20} />
+            </button>
+          </span>
         </label>
       )}
+      <p className="ap-hint ap-hint--right">
+        <Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
+      </p>
       {method === 'code' && codeSent && (
         <label className="ap-field">
           <span>Code reçu à {email.trim()}</span>
@@ -121,11 +119,8 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
               ? 'Valider le code'
               : 'Recevoir un code'}
       </button>
-      <p className="ap-hint">
-        <Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
-      </p>
-      <p className="ap-hint">
-        Pas encore de compte ? <Link href="/inscription">Créer un compte</Link>
+      <p className="ap-hint ap-center-text">
+        Vous n’avez pas de compte ? <Link href="/inscription">S’inscrire</Link>
       </p>
     </form>
   );

@@ -6559,3 +6559,343 @@ button.ap-back {
 .ap-demo--preprod {
   background: #b54708;
 }
+
+/* ==========================================================================
+   Header v2 (approved mockup): white, the official logo, a red rule under it,
+   and it slides away while reading, back on the first scroll up.
+   ========================================================================== */
+.ap .ap-header {
+  background: #fff;
+  backdrop-filter: none;
+  border-bottom: 3px solid #f61b39;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s;
+  animation: none;
+}
+.ap .ap-header.is-hidden {
+  transform: translateY(-110%);
+}
+@media (min-width: 960px) {
+  .ap .ap-header__in {
+    max-width: 1360px;
+    padding: 12px 32px;
+    gap: 22px;
+  }
+  .ap .ap-logo img {
+    height: 26px;
+  }
+  .ap .ap-nav {
+    gap: 6px;
+  }
+  .ap .ap-nav a {
+    color: #010524;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 10px 10px;
+    background: none;
+  }
+  .ap .ap-nav a:hover {
+    color: #f61b39;
+    background: none;
+  }
+  .ap .ap-nav a[aria-current='page'] {
+    color: #f61b39;
+    background: none;
+  }
+  .ap .ap-header .ap-publish {
+    border-radius: 999px;
+    padding: 12px 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap .ap-header {
+    transition: none;
+  }
+}
+@media (min-width: 960px) {
+  .hm {
+    margin-top: -32px;
+  }
+}
+
+/* ==========================================================================
+   Account pages v2 (approved mockup, same look as the app's sign-in screen).
+   ========================================================================== */
+.ap-auth__panel--v2 {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  gap: 16px;
+}
+.ap-auth__panel--v2 h1 {
+  margin: 14px 0 0;
+  font-size: 30px;
+  letter-spacing: -0.01em;
+  color: #141414;
+}
+.ap-auth__panel--v2 .ap-logo img {
+  height: 26px;
+}
+.ap-auth:has(.ap-auth__panel--v2) {
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  background: #fff;
+}
+/* The app's ScreenMotif: two soft blobs and dotted arcs, kept in the corners. */
+.ap-auth:has(.ap-auth__panel--v2)::before,
+.ap-auth:has(.ap-auth__panel--v2)::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  background: #feedf0;
+  opacity: 0.5;
+  border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+  pointer-events: none;
+}
+.ap-auth:has(.ap-auth__panel--v2)::before {
+  width: 300px;
+  height: 300px;
+  top: -90px;
+  left: calc(50% - 200px);
+}
+.ap-auth:has(.ap-auth__panel--v2)::after {
+  width: 240px;
+  height: 240px;
+  bottom: -80px;
+  left: -70px;
+}
+@media (max-width: 959px) {
+  .ap-auth:has(.ap-auth__panel--v2)::before {
+    left: auto;
+    right: -80px;
+  }
+}
+.ap-auth__panel--v2 .ap-field > span:first-child {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #2b2b2e;
+}
+.ap-auth__panel--v2 .ap-field input {
+  background: #f6f5f3;
+  border: 1.5px solid #dfe2e2;
+  border-radius: 14px;
+  padding: 15px 14px;
+  font-weight: 500;
+  font-size: 16px;
+}
+.ap-auth__panel--v2 .ap-field input:focus {
+  background: #fff;
+  border-color: #f61b39;
+  outline: none;
+}
+.ap-auth__panel--v2 .ap-btn--primary {
+  border-radius: 14px;
+  height: 52px;
+}
+.ap-pass {
+  position: relative;
+  display: block;
+}
+.ap-pass input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 48px !important;
+}
+.ap-pass__eye {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: #6b7280;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.ap-pass__eye[aria-pressed='true'] {
+  color: #f61b39;
+}
+.ap-hint--right {
+  text-align: right;
+  margin-top: -6px;
+}
+.ap-auth__panel--v2 .ap-hint a {
+  color: #f61b39;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ap-social--v2 {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ap-socialbtn {
+  font: inherit;
+  font-weight: 600;
+  font-size: 16px;
+  height: 52px;
+  border-radius: 14px;
+  border: 1px solid #dfe2e2;
+  background: #fff;
+  color: #141414;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.ap-socialbtn:hover {
+  background: #f6f5f3;
+}
+.ap-socialbtn--apple {
+  background: #000;
+  border-color: #000;
+  color: #fff;
+}
+.ap-socialbtn--apple:hover {
+  background: #1d1d1f;
+}
+.ap-social__or2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  color: #9aa0ab;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+.ap-social__or2::before,
+.ap-social__or2::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #dfe2e2;
+}
+@media (min-width: 960px) {
+  .ap-auth__side--v2 {
+    position: relative;
+    z-index: 1;
+    display: block;
+    box-sizing: border-box;
+    min-height: 100vh;
+    background: #25324f url('/illustrations/home-hero-banner.webp') 25% center / cover;
+    color: #fff;
+    text-align: left;
+    padding: 0 64px;
+    overflow: hidden;
+  }
+  .ap-authv2__copy {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    top: 50%;
+    transform: translateY(-75%);
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .ap-auth__side--v2 .ap-authv2__title {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    max-width: none;
+  }
+  .ap-authv2__pills {
+    display: flex;
+    gap: 8px;
+  }
+  .ap-auth__side--v2 .ap-authv2__pills span {
+    flex: 1;
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .ap-auth__side--v2 img.ap-authv2__devices {
+    position: absolute;
+    right: -30px;
+    bottom: 60px;
+    width: min(480px, 70%);
+    animation: hm-bob-auth 7s ease-in-out infinite;
+  }
+  .ap-auth__side--v2 .ap-authv2__card {
+    position: absolute;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: #fff;
+    color: #141414;
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    font-size: 13px;
+    line-height: 1.3;
+    animation: hm-bob-auth 6s ease-in-out infinite;
+  }
+  .ap-authv2__card > span:last-child {
+    color: #6b7280;
+  }
+  .ap-authv2__card strong {
+    display: block;
+    font-size: 14px;
+    color: #141414;
+  }
+  .ap-authv2__card--a {
+    left: 64px;
+    bottom: 150px;
+    animation-delay: -2s !important;
+  }
+  .ap-authv2__card--b {
+    left: 120px;
+    bottom: 70px;
+    animation-delay: -4s !important;
+  }
+  .ap-authv2__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #feedf0;
+    color: #bd0e26;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ap-authv2__icon--navy {
+    background: #eef0f6;
+    color: #25324f;
+  }
+}
+@keyframes hm-bob-auth {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ap-auth__side--v2 * {
+    animation: none !important;
+  }
+}
+@media (min-width: 960px) {
+  .ap-auth__side--v2 .ap-authv2__card > span:last-child {
+    display: block;
+    text-align: left;
+  }
+  .ap-auth__side--v2 .ap-authv2__pills svg {
+    color: #fff;
+  }
+}

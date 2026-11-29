@@ -23,6 +23,10 @@ import { LoginForm } from '../../../components/app/LoginForm';
 import { CategoryIcon, iconForLabel } from '../../../components/app/categories';
 import { IconCamera, IconClose, IconPin, IconShieldCheck } from '../../../components/app/icons';
 import { Loader } from '../../../components/app/ui';
+import { Huge } from '../../../components/app/huge';
+import './publier.css';
+
+const STEPS = ['L’objet', 'La panne', 'Le mode et le lieu', 'Vérifier et publier'];
 
 const MAX_PHOTOS = 10;
 const PARTS = [
@@ -103,6 +107,7 @@ function PublishForm() {
   const [askLogin, setAskLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
+  const [step, setStep] = useState(1);
 
   const all = categories.data ?? [];
   const roots = all.filter((c) => c.parentId === null);
@@ -152,6 +157,21 @@ function PublishForm() {
   };
   const valid = Object.values(problems).every((p) => p === null);
   const show = (k: keyof typeof problems) => (tried ? problems[k] : null);
+  /** Which problems each step owns, so « Continuer » only checks what the visitor has seen. */
+  const STEP_KEYS: Record<number, (keyof typeof problems)[]> = { 1: ['category', 'title'], 2: ['description'], 3: ['place', 'budget'] };
+  const stepOk = (n: number) => (STEP_KEYS[n] ?? []).every((k) => problems[k] === null);
+  function next() {
+    setTried(true);
+    if (!stepOk(step)) return;
+    setTried(false);
+    setStep((n) => Math.min(4, n + 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function back() {
+    setTried(false);
+    setStep((n) => Math.max(1, n - 1));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function addPhotos(files: FileList | null) {
     if (!files) return;
@@ -211,13 +231,54 @@ function PublishForm() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (step < 4) {
+      next();
+      return;
+    }
     setTried(true);
-    if (!valid) return;
+    if (!valid) {
+      const first = [1, 2, 3].find((n) => !stepOk(n));
+      if (first) setStep(first);
+      return;
+    }
     if (status !== 'in') setAskLogin(true);
     else void publish();
   }
 
   if (categories.loading || (editId && editing.loading)) return <Loader />;
+  if (status === 'out' && !editId) {
+    const here = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/publier';
+    return (
+      <div className="pb-gatewrap">
+        <div className="pb-gate">
+          <div className="pb-gate__text">
+            <h1>Bonjour !</h1>
+            <p>Connectez-vous ou créez un compte pour publier votre demande.</p>
+            <p className="pb-gate__small">
+              <Huge name="Clock01" size={16} /> Ça prend une minute, et c’est gratuit.
+            </p>
+            <div className="pb-gate__btns">
+              <Link href={`/connexion?suite=${encodeURIComponent(here)}`} className="pb-btn pb-btn--red">
+                Me connecter
+              </Link>
+              <Link href={`/inscription?suite=${encodeURIComponent(here)}`} className="pb-btn pb-btn--line">
+                Créer un compte
+              </Link>
+            </div>
+          </div>
+          <div className="pb-gate__art" aria-hidden="true">
+            <span />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/illustrations/app-hero.webp" alt="" />
+          </div>
+        </div>
+        <p className="pb-help">
+          Une question ? <a href="mailto:support@revime.fr">support@revime.fr</a>
+        </p>
+      </div>
+    );
+  }
+
   if (editId && policy && !policy.canEdit) {
     return (
       <div className="ap-page ap-narrow">
@@ -255,14 +316,39 @@ function PublishForm() {
         ) : (
           <>
             <h1>Décrivez ce qu’il faut réparer</h1>
-            <p>3 questions, environ 2 minutes. Gratuit et sans engagement : les réparateurs de votre zone vous envoient leurs offres. On vous demandera de vous connecter seulement au moment de publier, sans rien perdre.</p>
+            <p>Environ 2 minutes. Gratuit et sans engagement : les réparateurs de votre zone vous envoient leurs offres.</p>
           </>
         )}
       </div>
 
+      <ol className="pb-stepper" aria-label="Étapes">
+        {STEPS.map((label, i) => {
+          const n = i + 1;
+          const state = n < step ? 'done' : n === step ? 'on' : 'todo';
+          return (
+            <li key={label} className={`pb-step pb-step--${state}`} aria-current={n === step ? 'step' : undefined}>
+              <button type="button" disabled={n > step} onClick={() => n < step && setStep(n)}>
+                <span className="pb-step__dot">{n < step ? <Huge name="Tick02" size={16} /> : n}</span>
+                <span className="pb-step__label">{label}</span>
+              </button>
+              {n < STEPS.length && <span className="pb-step__bar" />}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="pb-stepmobile">
+        <strong>
+          Étape {step} sur 4 · {STEPS[step - 1]}
+        </strong>
+        <span className="pb-stepmobile__bar">
+          <span style={{ width: `${step * 25}%` }} />
+        </span>
+      </p>
+
       <form className="ap-publish__grid" onSubmit={submit} noValidate>
-        <div className="ap-stack">
-          <Section n={1} title="L’objet">
+        <div className="ap-stack pb-main">
+          {step === 1 && (
+          <Section n={1} title="Qu’est-ce qui est en panne ?">
             <div className="ap-chips ap-chips--wrap" role="radiogroup" aria-label="Famille d’objets">
               {roots.map((r) => (
                 <button
@@ -292,6 +378,33 @@ function PublishForm() {
               </div>
             )}
             {show('category') && <p className="ap-error">{show('category')}</p>}
+            <div className="ap-row2">
+              <label className="ap-field">
+                <span>
+                  Marque <em>facultatif</em>
+                </span>
+                <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="ex. Sony" maxLength={60} />
+              </label>
+              <label className="ap-field">
+                <span>
+                  Modèle <em>facultatif</em>
+                </span>
+                <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="ex. DualSense (PS5)" maxLength={60} />
+              </label>
+            </div>
+            <label className="ap-field">
+              <span>
+                Titre de la demande <em>l’objet et le problème, en quelques mots</em>
+              </span>
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="ex. Manette PS5 : le joystick gauche dérive"
+                maxLength={120}
+                aria-invalid={Boolean(show('title'))}
+              />
+            </label>
+            {show('title') && <p className="ap-error">{show('title')}</p>}
             <div className="ap-field">
               <span>
                 Photos <em>facultatif, {MAX_PHOTOS} au maximum</em>
@@ -339,22 +452,13 @@ function PublishForm() {
                   </label>
                 )}
               </div>
-              <p className="ap-hint">Une photo de la panne aide les réparateurs à vous faire un prix juste.</p>
+              <p className="ap-hint">Une vue d’ensemble et un gros plan sur la panne aident à recevoir des prix justes.</p>
             </div>
           </Section>
+          )}
 
-          <Section n={2} title="La panne">
-            <label className="ap-field">
-              <span>En quelques mots</span>
-              <input
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="ex. Écran fissuré"
-                maxLength={120}
-                aria-invalid={Boolean(show('title'))}
-              />
-            </label>
-            {show('title') && <p className="ap-error">{show('title')}</p>}
+          {step === 2 && (
+          <Section n={2} title="Décrivez la panne">
             <label className="ap-field">
               <span>Ce qui s’est passé</span>
               <textarea
@@ -367,26 +471,17 @@ function PublishForm() {
               />
             </label>
             {show('description') && <p className="ap-error">{show('description')}</p>}
-            <details className="ap-moredetails">
-              <summary>
-                Plus de détails <em>(facultatif : marque, modèle, pièces)</em>
-              </summary>
-            <div className="ap-row2">
-              <label className="ap-field">
-                <span>
-                  Marque <em>facultatif</em>
-                </span>
-                <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="ex. Apple" maxLength={60} />
-              </label>
-              <label className="ap-field">
-                <span>
-                  Modèle <em>facultatif</em>
-                </span>
-                <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="ex. iPhone 13" maxLength={60} />
-              </label>
-            </div>
+            <p className="pb-tip">
+              <Huge name="Idea01" size={22} />
+              <span>
+                <strong>Le conseil des réparateurs</strong>
+                Mentionnez un bruit, un message d’erreur ou une chute. Ça leur évite de deviner.
+              </span>
+            </p>
             <div className="ap-field">
-              <span>Pièces</span>
+              <span>
+                Pièces et matériel <em>vous ne savez pas ? Le réparateur vous conseillera</em>
+              </span>
               <div className="ap-chips ap-chips--wrap" role="radiogroup" aria-label="Pièces">
                 {PARTS.map((p) => (
                   <button type="button" key={p.value} className="ap-chip" aria-pressed={p.value === parts} onClick={() => setParts(p.value)}>
@@ -395,10 +490,11 @@ function PublishForm() {
                 ))}
               </div>
             </div>
-            </details>
           </Section>
+          )}
 
-          <Section n={3} title="Où et comment">
+          {step === 3 && (
+          <Section n={3} title="Comment souhaitez-vous procéder ?">
             <div className="ap-row2">
               <label className="ap-field">
                 <span>Code postal</span>
@@ -421,13 +517,13 @@ function PublishForm() {
             <div className="ap-options ap-options--2" role="radiogroup" aria-label="Prix">
               <label className="ap-option ap-option--big" data-on={mode === 'OFFERS' || undefined}>
                 <input type="radio" name="mode" checked={mode === 'OFFERS'} disabled={locked} onChange={() => setMode('OFFERS')} />
-                <strong>Je reçois des offres</strong>
-                <span>Les réparateurs proposent leur prix.</span>
+                <strong>Recevoir des offres</strong>
+                <span>Les réparateurs proposent un prix, un délai et une garantie. Vous comparez.</span>
               </label>
               <label className="ap-option ap-option--big" data-on={mode === 'BUDGET' || undefined}>
                 <input type="radio" name="mode" checked={mode === 'BUDGET'} disabled={locked} onChange={() => setMode('BUDGET')} />
-                <strong>J’ai un budget</strong>
-                <span>Vous indiquez un montant maximum.</span>
+                <strong>Fixer mon budget</strong>
+                <span>Vous annoncez le montant que vous souhaitez consacrer à la réparation.</span>
               </label>
             </div>
             {mode === 'BUDGET' && (
@@ -438,6 +534,65 @@ function PublishForm() {
             )}
             {show('budget') && <p className="ap-error">{show('budget')}</p>}
           </Section>
+          )}
+
+          {step === 4 && (
+            <Section n={4} title="Vérifiez votre demande">
+              <p className="ap-muted">Tout est bon ? Publiez, les réparateurs de votre zone sont prévenus tout de suite.</p>
+              {[
+                { n: 1, t: 'L’objet', rows: [['Catégorie', selected?.labelFr ?? '—'], ['Objet', [brand, model].filter(Boolean).join(' ') || '—'], ['Titre', title.trim() || '—'], ['Photos', `${photos.length + kept.length} photo(s)`]] },
+                { n: 2, t: 'La panne', rows: [['Problème', description.trim() || '—'], ['Pièces', PARTS.find((x) => x.value === parts)?.label ?? '']] },
+                { n: 3, t: 'Le mode et le lieu', rows: [['Mode', mode === 'BUDGET' ? `Budget fixé · ${budget.replace('.', ',')} €` : 'Recevoir des offres'], ['Lieu', `${city.trim()} · ${postalCode}`]] },
+              ].map((sec) => (
+                <div key={sec.t} className="pb-recap">
+                  <div className="pb-recap__head">
+                    <strong>{sec.t}</strong>
+                    <button type="button" onClick={() => setStep(sec.n)}>
+                      <Huge name="Edit02" size={16} /> Modifier
+                    </button>
+                  </div>
+                  {sec.rows.map(([k, v]) => (
+                    <div key={k} className="pb-recap__row">
+                      <span>{k}</span>
+                      <span>{v}</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </Section>
+          )}
+
+          <div className="pb-nav">
+            {step > 1 ? (
+              <button type="button" className="pb-back" onClick={back}>
+                <Huge name="ArrowLeft01" size={18} /> Retour
+              </button>
+            ) : (
+              <span />
+            )}
+            <button className="pb-btn pb-btn--red" disabled={sending}>
+              {step < 4
+                ? 'Continuer'
+                : sending
+                  ? 'Envoi…'
+                  : editId
+                    ? 'Enregistrer les modifications'
+                    : repairerId
+                      ? 'Envoyer ma demande de devis'
+                      : 'Publier ma demande'}
+              {step < 4 && <Huge name="ArrowRight01" size={18} />}
+            </button>
+          </div>
+          {step === 4 && error && (
+            <p className="ap-error" role="alert">
+              {error}
+            </p>
+          )}
+          {step === 4 && (
+            <p className="ap-hint pb-cgu">
+              En publiant, vous acceptez les <Link href="/cgu">conditions d’utilisation</Link>.
+            </p>
+          )}
         </div>
 
         <aside className="ap-publish__aside">
@@ -465,15 +620,11 @@ function PublishForm() {
           <p className="ap-hint">
             <IconShieldCheck size={14} /> Votre nom et votre adresse restent cachés jusqu’à ce que vous choisissiez une offre.
           </p>
-          {error && (
-            <p className="ap-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button className="ap-btn ap-btn--primary ap-btn--block ap-publish__go" disabled={sending}>
-            {sending ? 'Envoi…' : editId ? 'Enregistrer les modifications' : repairerId ? 'Envoyer ma demande de devis' : 'Publier ma demande'}
-          </button>
-          {status === 'out' && <p className="ap-hint ap-center-text">On vous demandera de vous connecter juste avant.</p>}
+          <ul className="pb-reassure">
+            <li><span><Huge name="Coins01" size={18} /></span><span><strong>Gratuit et sans engagement</strong>Publier et recevoir des offres ne coûte rien.</span></li>
+            <li><span><Huge name="CheckmarkBadge01" size={18} /></span><span><strong>Vous choisissez</strong>Comparez prix, délai, garantie et avis.</span></li>
+            <li><span><Huge name="SecurityCheck" size={18} /></span><span><strong>Paiement protégé</strong>Le réparateur est payé après votre validation.</span></li>
+          </ul>
           {needsClientMode(me) && (
             <p className="ap-hint ap-center-text">
               Vous êtes en mode réparateur : en publiant, votre compte passe en mode client, ici et dans l’appli.
@@ -499,9 +650,6 @@ function PublishForm() {
           </div>
         </div>
       )}
-      <p className="ap-hint ap-center-text">
-        En publiant, vous acceptez les <Link href="/cgu">conditions d’utilisation</Link>.
-      </p>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { Spotlight } from './Spotlight';
 import { NotifBell } from './NotifBell';
 import { usePathname } from 'next/navigation';
 import { DEMO, PREPROD } from '../../lib/client/config';
 import { useSession } from '../../lib/client/session';
-import { IconBriefcase, IconHelp, IconHome, IconMessage, IconPlus, IconSearch, IconUser } from './icons';
+import { IconBriefcase, IconHome, IconMessage, IconPlus, IconSearch, IconUser } from './icons';
 import { SiteFooter } from './SiteFooter';
 
 function isOn(pathname: string, href: string) {
@@ -29,10 +30,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const inAccount = ['/profil', '/mes-demandes', '/offres-recues', '/favoris', '/parametres', '/mes-propositions', '/mes-missions', '/profil-pro', '/commandes', '/notifications', '/statut-verification', '/entreprise', '/fiscalite', '/mode-reparateur', '/identite'].some((h) => isOn(pathname, h));
   /** The visitor's four doors: the same bar shape as the app, with what a visitor needs. */
   const visitorTabs = [
-    { href: '/', label: 'Accueil', icon: IconHome, on: pathname === '/', cls: undefined },
-    { href: '/reparateurs', label: 'Trouver un réparateur', icon: IconSearch, on: searching, cls: undefined },
-    { href: '/comment-ca-marche', label: 'Comment ça marche', icon: IconHelp, on: isOn(pathname, '/comment-ca-marche'), cls: undefined },
-    { href: '/devenir-reparateur', label: 'Devenir réparateur', icon: IconBriefcase, on: isOn(pathname, '/devenir-reparateur'), cls: 'is-pro' },
+    { href: '/reparation', label: 'Réparations', icon: null, on: isOn(pathname, '/reparation'), cls: undefined },
+    { href: '/reparateurs', label: 'Réparateurs', icon: null, on: searching, cls: undefined },
+    { href: '/comment-ca-marche', label: 'Comment ça marche', icon: null, on: isOn(pathname, '/comment-ca-marche'), cls: undefined },
+    { href: '/devenir-reparateur', label: 'Devenir réparateur', icon: null, on: isOn(pathname, '/devenir-reparateur'), cls: undefined },
   ];
   /** Signed in: the app's tab bar, word for word (Accueil, Recherche, Messages, Profil). */
   const memberTabs = [
@@ -41,6 +42,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: '/messages', label: 'Messages', icon: IconMessage, on: isOn(pathname, '/messages'), cls: undefined },
     { href: '/profil', label: 'Profil', icon: IconUser, on: inAccount, cls: undefined },
   ];
+
+  const hidden = useHideOnScroll();
 
   return (
     <div className="ap" data-mode={pro ? 'pro' : undefined}>
@@ -54,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="ap-demo ap-demo--preprod">Pré-production : site de test, paiements en mode test (aucun débit réel).</div>
       )}
 
-      <header className="ap-header">
+      <header className={hidden ? 'ap-header is-hidden' : 'ap-header'}>
         <div className="ap-header__in">
           <Link href="/" className="ap-logo" aria-label="REVIME, accueil">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -64,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <nav className={pro ? 'ap-nav ap-nav--pro' : 'ap-nav'} aria-label="Principale">
             {(signedIn ? memberTabs : visitorTabs).map(({ href, label, icon: Icon, on, cls }) => (
               <Link key={label} href={href} className={cls} aria-current={on ? 'page' : undefined}>
-                <Icon size={19} /> {label}
+                {Icon && <Icon size={19} />} {label}
               </Link>
             ))}
           </nav>
@@ -128,6 +131,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
     </div>
   );
+}
+
+/**
+ * The header slides away while the page is read and comes back on the first scroll up
+ * (« partially persistent header », Nielsen Norman Group): it hides after a noticeable scroll
+ * down, never at the top of the page, and returns after a few pixels up.
+ */
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  const last = useRef(0);
+  const acc = useRef(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      const d = y - last.current;
+      last.current = y;
+      if ((d > 0 && acc.current < 0) || (d < 0 && acc.current > 0)) acc.current = 0;
+      acc.current += d;
+      if (y <= 8) setHidden(false);
+      else if (acc.current > 24 && y > 120) setHidden(true);
+      else if (acc.current < -10) setHidden(false);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return hidden;
 }
 
 /**
