@@ -207,7 +207,7 @@ export default function DashboardPage() {
           <Link href="/mes-propositions" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="muted" style={{ fontSize: 13 }}>Offres en attente</span>
             <strong><CountUp value={pending} /></strong>
-            <span style={{ fontSize: 13, color: '#4b5161' }}>Le client n’a pas encore choisi</span>
+            <span style={{ fontSize: 13, color: '#4b5161' }}>En attente des clients</span>
           </Link>
           <Link href="/mes-missions?vue=revenus" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="muted" style={{ fontSize: 13 }}>Gagné sur REVIME</span>

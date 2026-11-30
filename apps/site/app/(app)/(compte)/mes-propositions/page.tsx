@@ -105,7 +105,7 @@ function Offers() {
           <p className="grp" style={{ marginTop: 14 }}>En attente de réponse du client</p>
           <div className="olist v3-stagger">
             {sent.map((o) => (
-              <OfferRow key={o.id} o={o} state="Offre envoyée" tone="pill-navy" who="Le client n’a pas encore choisi." color="#25324f">
+              <OfferRow key={o.id} o={o} state="Offre envoyée" tone="pill-navy" who="Le client compare les offres. Vous êtes prévenu dès qu’il a payé." color="#25324f">
                 <button className="btn btn-line btn-sm" disabled={busy === o.id} onClick={() => void withdraw(o.id)}>
                   {busy === o.id ? 'Retrait…' : 'Retirer'}
                 </button>
