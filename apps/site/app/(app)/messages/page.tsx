@@ -354,7 +354,9 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
 function Inbox() {
   const me = useRequireSession();
   const current = useSearchParams().get('c');
-  const list = usePoll<ConversationListItem[]>(me ? '/conversations' : null, LIST_MS);
+  const polled = usePoll<ConversationListItem[]>(me ? '/conversations' : null, LIST_MS);
+  // The open conversation is read as soon as it shows: no unread dot on it until the next poll catches up.
+  const list = { ...polled, data: polled.data?.map((c) => (c.id === current ? { ...c, unread: 0 } : c)) };
   const router = useRouter();
   const [onlyUnread, setOnlyUnread] = useState(false);
   const unreadCount = (list.data ?? []).filter((c) => c.unread > 0).length;
