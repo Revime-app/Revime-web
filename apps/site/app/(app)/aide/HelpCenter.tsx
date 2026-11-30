@@ -69,7 +69,7 @@ const AUDIENCES: Audience[] = [
         title: 'Un problème',
         icon: 'Alert02',
         items: [
-          { q: 'La réparation ne va pas, que faire ?', a: 'Ne validez pas. Écrivez d’abord au réparateur, puis, si besoin, cliquez sur « Signaler un problème » depuis la commande. L’argent reste bloqué pendant que REVIME étudie les échanges et les photos.' },
+          { q: 'La réparation ne va pas, que faire ?', a: 'Ne validez pas. Écrivez d’abord au réparateur, puis, si besoin, ouvrez un litige avec « Signaler un problème » depuis la commande. L’argent reste bloqué pendant que REVIME étudie les échanges et les photos.' },
           { q: 'Puis-je annuler une commande payée ?', a: 'Oui, avec « Demander l’annulation » depuis la commande, tant que la réparation n’est pas terminée. REVIME examine la demande et vous répond.' },
           { q: 'Je ne suis pas d’accord avec la décision', a: 'Écrivez-nous d’abord. Si le désaccord persiste après un mois, vous pouvez saisir gratuitement le médiateur de la consommation (CM2C).', link: { href: '/mentions-legales', label: 'Coordonnées du médiateur' } },
         ],
