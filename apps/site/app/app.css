@@ -4753,6 +4753,12 @@ a.ap-todo {
     align-items: start;
   }
 }
+.ap-proform__col {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
 .ap-proform h2 {
   margin: 0;
   font-size: 19px;

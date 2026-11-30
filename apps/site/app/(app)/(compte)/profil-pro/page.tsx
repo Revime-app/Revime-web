@@ -212,12 +212,16 @@ function ProfilePro() {
         </div>
       )}
       <div className="ap-proform">
-        <AvatarEditor me={me} />
-        <BannerEditor me={me} />
-        <Identity me={me} />
-        <Area me={me} />
-        <Categories me={me} />
-        <Hours me={me} />
+        <div className="ap-proform__col">
+          <AvatarEditor me={me} />
+          <Identity me={me} />
+          <Categories me={me} />
+        </div>
+        <div className="ap-proform__col">
+          <BannerEditor me={me} />
+          <Area me={me} />
+          <Hours me={me} />
+        </div>
       </div>
     </div>
   );
