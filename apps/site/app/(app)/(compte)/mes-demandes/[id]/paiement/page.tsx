@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, use, useMemo, useState } from 'react';
+import { Suspense, use, useMemo, useRef, useState } from 'react';
 import { loadStripe, type Stripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import {
@@ -79,10 +79,13 @@ function CardForm({ total, onPaid, demandeId, commandeId }: { total: number; onP
   const elements = useElements();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const inFlight = useRef(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || inFlight.current) return;
+    // A second click before React re-renders the disabled button must not confirm twice.
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     const { error: err } = await stripe.confirmPayment({
@@ -95,6 +98,7 @@ function CardForm({ total, onPaid, demandeId, commandeId }: { total: number; onP
     if (err) {
       setError(err.message ?? 'Le paiement a échoué. Réessayez.');
       setBusy(false);
+      inFlight.current = false;
       return;
     }
     onPaid();
@@ -186,6 +190,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   }, [demande.data, categories.data]);
   const [accepted, setAccepted] = useState(false);
   const [session, setSession] = useState<CheckoutSessionResponse | null>(null);
+  const starting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -216,7 +221,8 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   const done = (commandeId: string) => router.replace(`/mes-demandes/${id}/paiement/recu?c=${commandeId}`);
 
   async function start() {
-    if (gated) return;
+    if (gated || starting.current) return;
+    starting.current = true;
     setBusy(true);
     setError(null);
     const waiver =
@@ -240,6 +246,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
       setError(errorMessage(e));
     } finally {
       setBusy(false);
+      starting.current = false;
     }
   }
 

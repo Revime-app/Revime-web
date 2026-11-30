@@ -6908,3 +6908,6 @@ button.ap-back {
 /* Unread count on the phone tab bar's Messages tab. */
 .ap-tab { position: relative; }
 .ap-tab__n { position: absolute; top: 2px; left: 50%; margin-left: 6px; }
+
+/* A title or a message typed without spaces (a long link, « aaaa… ») wraps instead of widening the page. */
+.ap-main :where(h1, h2, h3, h4, p, li, strong, blockquote) { overflow-wrap: break-word; }

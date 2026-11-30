@@ -28,7 +28,13 @@ export default function OffresDemandePage() {
     <div className="v3 v3-flat v3-in v3-acc">
       <Link href="/offres-recues" className="backl"><Huge name="ArrowLeft01" size={18} />Mes offres reçues</Link>
       {(offers.loading || mine.loading) && <Loader />}
-      {!offers.loading && !mine.loading && (
+      {!offers.loading && !mine.loading && !d && list.length === 0 && (
+        <section className="card dem">
+          <p className="ap-error">Demande introuvable. Elle a peut-être été supprimée, ou elle n’est pas à vous.</p>
+          <Link href="/offres-recues" className="btn btn-navy btn-sm" style={{ marginTop: 12 }}>Mes offres reçues</Link>
+        </section>
+      )}
+      {!offers.loading && !mine.loading && (d || list.length > 0) && (
         <section className="card dem">
           <div className="dem-h">
             {d && <Thumb d={d} size={64} />}

@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNext } from '../../lib/safe-next';
 import Link from 'next/link';
 import { Suspense, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -24,9 +25,6 @@ import { RepairerKindPicker } from '../../components/app/RepairerKindPicker';
  */
 type Kind = 'INDIVIDUAL' | 'PRO';
 
-function safeNext(raw: string | null): string | null {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
-}
 
 const FIELD_FOR_CODE: Record<string, string> = {
   CGU_REQUIRED: 'cguAccepted',

@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNext } from '../../lib/safe-next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -9,13 +10,10 @@ import { LoginForm } from '../../components/app/LoginForm';
 import { AuthSide } from '../../components/app/AuthSide';
 
 /** Only paths on this site, so a crafted `?suite=` cannot send someone elsewhere after sign-in. */
-function safeNext(raw: string | null): string {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : HOME_PATH;
-}
 
 function SignIn() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get('suite'));
+  const next = safeNext(useSearchParams().get('suite')) ?? HOME_PATH;
   return (
     <div className="ap-auth">
       <main id="contenu" className="ap-auth__panel ap-auth__panel--v2">

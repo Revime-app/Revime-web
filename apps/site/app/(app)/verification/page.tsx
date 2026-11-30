@@ -1,5 +1,6 @@
 'use client';
 
+import { safeNext } from '../../../lib/safe-next';
 import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -30,7 +31,7 @@ function Verify() {
   const { refresh } = useSession();
   const router = useRouter();
   const raw = useSearchParams().get('suite');
-  const next = raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : HOME_PATH;
+  const next = safeNext(raw) ?? HOME_PATH;
 
   const [emailSent, setEmailSent] = useState(false);
   const [emailCode, setEmailCode] = useState('');
