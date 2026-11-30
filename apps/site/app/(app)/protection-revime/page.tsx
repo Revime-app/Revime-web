@@ -1,20 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { protectionCentsFor } from '@revime/shared';
 import { buildMetadata } from '../../../lib/seo';
 import { CtaBand, Crumbs, InfoHero } from '../../../components/app/info';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Protection REVIME : paiement protégé et frais',
-  description: 'Votre argent reste bloqué jusqu’à ce que vous validiez la réparation. Protection REVIME : 2,90 € + 4,5 % du prix, affichée avant de payer.',
+  title: 'Protection REVIME : votre paiement protégé',
+  description: 'Votre argent reste bloqué jusqu’à ce que vous validiez la réparation. En cas de problème, REVIME étudie le dossier avant tout versement.',
   path: '/protection-revime',
 });
 
-const euro = (cents: number) => (cents / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-
 export default function ProtectionPage() {
-  // Computed with the same function as the app and the API, so the examples cannot drift.
-  const examples = [3000, 8900, 15000].map((c) => ({ price: c, fee: protectionCentsFor(c) }));
   return (
     <div className="ap-info">
       <Crumbs here="Protection REVIME" />
@@ -38,33 +33,12 @@ export default function ProtectionPage() {
           <p>Signalez-le depuis la commande : l’argent reste bloqué pendant que REVIME étudie le dossier.</p>
         </div>
       </div>
-      <section className="ap-section ap-igrid ap-igrid--2">
-        <div>
-          <h2>Combien ça coûte ?</h2>
-          <p className="ap-ip">Publier une demande et recevoir des offres est gratuit. Quand vous payez une réparation, la Protection REVIME s’ajoute :</p>
-          <p className="ap-ibig">2,90 € + 4,5 % du prix</p>
-          <p className="ap-hint">TVA non applicable, article 293 B du CGI.</p>
-        </div>
-        <table className="ap-itable">
-          <thead>
-            <tr>
-              <th>Prix de la réparation</th>
-              <th>Protection</th>
-              <th>Vous payez</th>
-            </tr>
-          </thead>
-          <tbody>
-            {examples.map((e) => (
-              <tr key={e.price}>
-                <td>{euro(e.price)}</td>
-                <td>{euro(e.fee)}</td>
-                <td>
-                  <strong>{euro(e.price + e.fee)}</strong>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <section className="ap-section ap-narrowtext">
+        <h2>Combien ça coûte ?</h2>
+        <p className="ap-ip">
+          Publier une demande et recevoir des offres est gratuit. Quand vous choisissez une offre, le détail du montant à
+          payer, Protection REVIME comprise, est affiché avant le paiement : aucune surprise.
+        </p>
       </section>
       <section className="ap-section ap-narrowtext">
         <h2>En cas de litige</h2>
