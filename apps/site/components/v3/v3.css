@@ -858,12 +858,20 @@
 /* Help center (/aide) */
 .v3-help .help-crumb{padding-top:24px}
 .v3-help .help-hero{padding:28px 0 8px}
-.v3-help .help-hero h1{max-width:18ch}
+.v3-help .help-hero h1{max-width:24ch}
 .v3-help .help-search{display:flex;align-items:center;gap:12px;max-width:640px;margin-top:22px;padding:0 18px;height:58px;border:1.5px solid #e6e7eb;border-radius:999px;background:#fff;color:#6b7280;box-shadow:0 6px 24px rgba(1,5,36,.06)}
 .v3-help .help-search:focus-within{border-color:#010524}
 .v3-help .help-search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:17px;color:#010524;background:transparent}
-.v3-help .seg2{margin-top:20px;flex-wrap:wrap}
-.v3-help .seg2 button{border:0;background:transparent;font:inherit;cursor:pointer}
+.v3-help .seg2{display:inline-flex;flex-wrap:wrap;margin-top:20px;background:#f1f2f4;border-radius:999px;padding:5px;gap:2px}
+.v3-help .seg2 button{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:0;border-radius:999px;background:transparent;font:inherit;font-weight:700;color:#4b5161;cursor:pointer}
+.v3-help .seg2 button.on{background:#fff;color:#010524;box-shadow:0 6px 16px rgba(1,5,36,.1)}
+.v3-help .seg2 button.on svg{color:#f61b39}
+.v3-help details.faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.v3-help details.faq summary::-webkit-details-marker{display:none}
+.v3-help details.faq summary::after{content:'';flex:none;width:10px;height:10px;border-right:2.5px solid #9aa0ab;border-bottom:2.5px solid #9aa0ab;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.v3-help details.faq[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.v3-help details.faq summary:hover{color:#f61b39}
+
 .v3-help .help-body{padding-top:28px}
 .v3-help .help-topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:40px}
 .v3-help .help-topic{display:grid;gap:6px;padding:20px;border:1px solid #e6e7eb;border-radius:20px;background:#fff;color:#010524;text-decoration:none;transition:border-color .15s,transform .15s,box-shadow .15s}

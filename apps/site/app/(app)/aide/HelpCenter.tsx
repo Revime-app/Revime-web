@@ -231,8 +231,10 @@ function QaItem({ qa, where }: { qa: Qa; where?: string }) {
   return (
     <details className="faq">
       <summary>
-        {where && <small className="help-where">{where}</small>}
-        {qa.q}
+        <span>
+          {where && <small className="help-where">{where}</small>}
+          {qa.q}
+        </span>
       </summary>
       <p>{qa.a}</p>
       {qa.link && (
