@@ -150,12 +150,14 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
   const readFor = useRef<string | null>(null);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
+    // Scroll only the thread, not the whole page (scrollIntoView moved the window down on phones).
+    const box = end.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
   }, [count]);
   useEffect(() => {
     if (thread.data && readFor.current !== id) {
       readFor.current = id;
-      api.patch(`/conversations/${id}/read`, {}).catch(() => {});
+      api.patch(`/conversations/${id}/read`, {}).then(() => window.dispatchEvent(new Event('revime:notifs'))).catch(() => {});
     }
   }, [thread.data, id]);
 

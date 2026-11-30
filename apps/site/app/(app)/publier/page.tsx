@@ -548,7 +548,7 @@ function PublishForm() {
 
           {step === 4 && (
             <Section n={4} title="Vérifiez votre demande">
-              <p className="ap-muted">Tout est bon ? Publiez, les réparateurs de votre zone sont prévenus tout de suite.</p>
+              <p className="ap-muted">{repairerId ? 'Tout est bon ? Envoyez, le réparateur est prévenu tout de suite.' : 'Tout est bon ? Publiez, les réparateurs de votre zone sont prévenus tout de suite.'}</p>
               {[
                 { n: 1, t: 'L’objet', rows: [['Catégorie', selected?.labelFr ?? '—'], ['Objet', [brand, model].filter(Boolean).join(' ') || '—'], ['Titre', title.trim() || '—'], ['Photos', `${photos.length + kept.length} photo(s)`]] },
                 { n: 2, t: 'La panne', rows: [['Problème', description.trim() || '—'], ['Pièces', PARTS.find((x) => x.value === parts)?.label ?? '']] },
@@ -596,6 +596,21 @@ function PublishForm() {
           {step === 4 && error && (
             <p className="ap-error" role="alert">
               {error}
+              {repairerId && /ne peut pas encore|n.est pas disponible/i.test(error) && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    className="ap-link"
+                    onClick={() => {
+                      setError(null);
+                      router.replace('/publier');
+                    }}
+                  >
+                    Publier plutôt pour tous les réparateurs de ma zone
+                  </button>
+                </>
+              )}
             </p>
           )}
           {step === 4 && (
@@ -606,7 +621,7 @@ function PublishForm() {
         </div>
 
         <aside className="ap-publish__aside">
-          <p className="ap-publish__label">Ce que verront les réparateurs</p>
+          <p className="ap-publish__label">{repairerId ? 'Ce que verra le réparateur' : 'Ce que verront les réparateurs'}</p>
           <div className="ap-preview">
             <span className="ap-tile__media">
               {kept[0]?.url || photos[0] ? (
@@ -631,8 +646,8 @@ function PublishForm() {
             <IconShieldCheck size={14} /> Votre nom et votre adresse restent cachés jusqu’à ce que vous choisissiez une offre.
           </p>
           <ul className="pb-reassure">
-            <li><span><Huge name="Coins01" size={18} /></span><span><strong>Gratuit et sans engagement</strong>Publier et recevoir des offres ne coûte rien.</span></li>
-            <li><span><Huge name="CheckmarkBadge01" size={18} /></span><span><strong>Vous choisissez</strong>Comparez prix, délai, garantie et avis.</span></li>
+            <li><span><Huge name="Coins01" size={18} /></span><span><strong>Gratuit et sans engagement</strong>{repairerId ? 'Demander un devis ne coûte rien.' : 'Publier et recevoir des offres ne coûte rien.'}</span></li>
+            <li><span><Huge name="CheckmarkBadge01" size={18} /></span><span><strong>Vous choisissez</strong>{repairerId ? 'Vous acceptez son prix ou non, sans engagement.' : 'Comparez prix, délai, garantie et avis.'}</span></li>
             <li><span><Huge name="SecurityCheck" size={18} /></span><span><strong>Paiement protégé</strong>Le réparateur est payé après votre validation.</span></li>
           </ul>
           {needsClientMode(me) && (

@@ -29,7 +29,7 @@ export default function NotificationsPage() {
         {unread > 0 && (
           <button
             className="ap-btn ap-btn--secondary ap-btn--sm"
-            onClick={() => void api.post(`/notifications/read-all?mode=${mode}`, {}).then(list.reload).catch(() => {})}
+            onClick={() => void api.post(`/notifications/read-all?mode=${mode}`, {}).then(() => { void list.reload(); window.dispatchEvent(new Event("revime:notifs")); }).catch(() => {})}
           >
             Tout marquer comme lu
           </button>
@@ -50,7 +50,7 @@ export default function NotificationsPage() {
               <Link
                 href={target(n, pro)}
                 className={n.read ? 'ap-row ap-notif' : 'ap-row ap-notif is-unread'}
-                onClick={() => !n.read && void api.post(`/notifications/${n.id}/read`, {}).catch(() => {})}
+                onClick={() => !n.read && void api.post(`/notifications/${n.id}/read`, {}).then(() => window.dispatchEvent(new Event("revime:notifs"))).catch(() => {})}
               >
                 <span className="ap-notif__dot" aria-label={n.read ? undefined : 'Non lue'} />
                 <span className="ap-row__main">

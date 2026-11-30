@@ -147,6 +147,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link href={loginHref('/messages')} className="ap-tab" aria-current={isOn(pathname, '/messages') ? 'page' : undefined}>
           <IconMessage size={22} />
           <span>Messages</span>
+          {counts.unread > 0 && <span className="v3-navn ap-tab__n">{counts.unread > 9 ? '9+' : counts.unread}</span>}
         </Link>
         <Link
           href={loginHref('/profil')}

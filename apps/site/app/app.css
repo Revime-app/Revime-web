@@ -6904,3 +6904,7 @@ button.ap-back {
 .ap-fav { padding-inline: 0.8rem; }
 .ap-fav.is-on { color: #e8173f; border-color: #e8173f; }
 .ap-fav.is-on svg path { fill: currentColor; }
+
+/* Unread count on the phone tab bar's Messages tab. */
+.ap-tab { position: relative; }
+.ap-tab__n { position: absolute; top: 2px; left: 50%; margin-left: 6px; }

@@ -145,7 +145,14 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </div>
           </section>
 
-          {blocked && <p className="ap-note">{blocked}</p>}
+          {blocked && (
+            <p className="ap-note">
+              {blocked}{' '}
+              <Link href={/entreprise/i.test(blocked) ? '/entreprise' : '/statut-verification'} className="ap-link">
+                {/entreprise/i.test(blocked) ? 'Ouvrir Mon entreprise' : 'Voir ma configuration'}
+              </Link>
+            </p>
+          )}
 
           <section className="ap-box ap-form">
             <label className="ap-field">
@@ -196,7 +203,17 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
               {fields.comment && <em className="ap-field__error">{fields.comment}</em>}
             </label>
           </section>
-          {error && <p className="ap-error" role="alert">{error}</p>}
+          {error && (
+            <p className="ap-error" role="alert">
+              {error}
+              {/entreprise/i.test(error) && (
+                <>
+                  {' '}
+                  <Link href="/entreprise" className="ap-link">Ouvrir Mon entreprise</Link>
+                </>
+              )}
+            </p>
+          )}
           <button className="ap-btn ap-btn--pro ap-btn--lg ap-btn--block" disabled={busy || Boolean(blocked) || (needsPostal && postalCode.length !== 5)}>
             {busy ? 'Envoi…' : priceOk ? `Envoyer mon offre à ${euroFmt(cents)}` : 'Envoyer mon offre'}
           </button>

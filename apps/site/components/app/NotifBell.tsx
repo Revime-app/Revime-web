@@ -21,9 +21,13 @@ export function NotifBell() {
         .catch(() => {});
     void ask();
     const t = setInterval(() => document.visibilityState === 'visible' && void ask(), 60_000);
+    // Asked again at once when a page marks something read (a conversation, a notification).
+    const now = () => void ask();
+    window.addEventListener('revime:notifs', now);
     return () => {
       live = false;
       clearInterval(t);
+      window.removeEventListener('revime:notifs', now);
     };
   }, [status, mode]);
   if (status !== 'in') return null;
