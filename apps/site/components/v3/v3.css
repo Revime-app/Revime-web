@@ -530,7 +530,7 @@
 .v3-acc .ptitle{padding-top:30px;padding-bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
 .v3-acc .ptitle h1{font-size:38px}
 .v3-acc .ptitle p{color:#4b5161;margin-top:6px;font-size:16px}
-.v3-acc .tabs{display:flex;gap:4px;border-bottom:1px solid #e6e7eb;margin-bottom:20px;overflow-x:auto}
+.v3-acc .tabs{display:flex;gap:4px;border-bottom:1px solid #e6e7eb;margin-bottom:20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .v3-acc .tabs a{padding:12px 16px;font-weight:700;color:#6b7280;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;display:inline-flex;gap:8px;align-items:center}
 .v3-acc .tabs a.on{color:#010524;border-color:#f61b39}
 .v3-acc .tabs .c{font-size:12px;background:#f1f2f4;color:#4b5161;border-radius:999px;padding:2px 8px}

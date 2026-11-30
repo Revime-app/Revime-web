@@ -14,7 +14,7 @@ import {
   type SendMessageInput,
 } from '@revime/shared';
 import { api, ApiError, errorMessage } from '../../../lib/client/api';
-import { useRequireSession } from '../../../lib/client/session';
+import { useRequireSession, useSession } from '../../../lib/client/session';
 import { IconArrowLeft, IconCamera, IconMessage, IconShieldCheck } from '../../../components/app/icons';
 import { Loader, euroFmt, initials } from '../../../components/app/ui';
 
@@ -66,13 +66,24 @@ const time = (iso: string) => {
 };
 
 function List({ items, current }: { items: ConversationListItem[] | undefined; current: string | null }) {
+  const { me } = useSession();
+  const pro = me?.profile.activeMode === 'REPAIRER';
   if (!items) return <Loader />;
   if (items.length === 0) {
     return (
       <div className="ap-empty">
         <strong>Aucun message pour l’instant</strong>
-        <span>Quand vous choisissez un réparateur ou qu’il répond à votre demande, votre conversation s’ouvre ici.</span>
-        <Link href="/reparateurs" className="ap-btn ap-btn--secondary">Trouver un réparateur</Link>
+        {pro ? (
+          <>
+            <span>Quand un client vous écrit ou choisit votre offre, votre conversation s’ouvre ici.</span>
+            <Link href="/demandes" className="ap-btn ap-btn--secondary">Voir les demandes</Link>
+          </>
+        ) : (
+          <>
+            <span>Quand vous choisissez un réparateur ou qu’il répond à votre demande, votre conversation s’ouvre ici.</span>
+            <Link href="/reparateurs" className="ap-btn ap-btn--secondary">Trouver un réparateur</Link>
+          </>
+        )}
       </div>
     );
   }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { use } from 'react';
 import { VERIFIED_BADGE_LABEL, type RepairerProfileDto, type ReviewDto } from '@revime/shared';
 import { ContactButton } from '../../../../components/app/ContactButton';
+import { FavoriteButton } from '../../../../components/app/FavoriteButton';
 import { useApi } from '../../../../lib/client/use-api';
 import { IconPin, IconShieldCheck } from '../../../../components/app/icons';
 import { Loader, PageTitle, Stars, initials } from '../../../../components/app/ui';
@@ -71,6 +72,7 @@ export default function RepairerPage({ params }: { params: Promise<{ id: string 
               Demander un devis
             </Link>
             <ContactButton repairerUserId={id} />
+            <FavoriteButton repairerUserId={id} />
           </div>
         </div>
       </section>

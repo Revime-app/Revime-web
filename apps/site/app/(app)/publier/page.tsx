@@ -504,7 +504,17 @@ function PublishForm() {
                   maxLength={5}
                   value={postalCode}
                   disabled={locked}
-                  onChange={(e) => setPostalCode(e.target.value.replace(/\D/g, ''))}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, '');
+                    setPostalCode(v);
+                    // Fill the city from the official commune list (geo.api.gouv.fr) when it is empty.
+                    if (v.length === 5 && !city.trim()) {
+                      fetch(`https://geo.api.gouv.fr/communes?codePostal=${v}&fields=nom&limit=1`)
+                        .then((r) => (r.ok ? r.json() : []))
+                        .then((l: { nom: string }[]) => { if (l[0]?.nom) setCity((c) => c.trim() ? c : l[0].nom); })
+                        .catch(() => {});
+                    }
+                  }}
                   placeholder="ex. 69003"
                 />
               </label>

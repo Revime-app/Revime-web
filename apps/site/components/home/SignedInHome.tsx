@@ -208,7 +208,7 @@ export function SignedInHome() {
           ) : (
             <div className="todo-main rise d1" style={{ background: '#25324f' }}>
               <span className="lbl"><Huge name="Tick02" size={16} />Tout est à jour</span>
-              <h2>Vos réparateurs s’occupent du reste.</h2>
+              <h2>{active.some((d) => d.status === 'OPEN' && d.offerCount === 0) ? 'Les réparateurs de votre zone regardent votre demande.' : 'Vos réparateurs s’occupent du reste.'}</h2>
               <p style={{ color: '#c9cfdc', position: 'relative', zIndex: 1 }}>Une autre panne ? Publiez une demande, c’est gratuit.</p>
               <Link href="/publier" className="btn btn-white" style={{ alignSelf: 'flex-start', position: 'relative', zIndex: 1 }}>
                 Publier une demande<Huge name="ArrowRight01" size={20} />

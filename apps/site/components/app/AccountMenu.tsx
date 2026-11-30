@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useModeSwitch } from '../../lib/client/mode';
 import { useSession } from '../../lib/client/session';
 import { Huge } from './huge';
 import { initials } from './ui';
@@ -14,6 +15,7 @@ import { initials } from './ui';
  */
 export function AccountMenu() {
   const { me, signOut } = useSession();
+  const { repairerEnabled, switching, switchTo } = useModeSwitch();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -82,6 +84,20 @@ export function AccountMenu() {
               {l.label}
             </Link>
           ))}
+          {(pro || repairerEnabled) && (
+            <button
+              type="button"
+              role="menuitem"
+              disabled={Boolean(switching)}
+              onClick={async () => {
+                await switchTo(pro ? 'CLIENT' : 'REPAIRER');
+                router.push(pro ? '/' : '/tableau-de-bord');
+              }}
+            >
+              <Huge name={pro ? "User" : "Wrench01"} size={18} />
+              {switching ? 'Changement…' : pro ? 'Passer en mode client' : 'Passer en mode réparateur'}
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

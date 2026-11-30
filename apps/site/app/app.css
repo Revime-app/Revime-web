@@ -4764,7 +4764,7 @@ a.ap-todo {
   flex-direction: column;
   gap: 6px;
 }
-.ap-hours__row {
+.ap-hours .ap-hours__row {
   display: grid;
   grid-template-columns: 90px auto 1fr;
   align-items: center;
@@ -6899,3 +6899,8 @@ button.ap-back {
     color: #fff;
   }
 }
+
+/* Favourite heart on a repairer's page (same as the app). */
+.ap-fav { padding-inline: 0.8rem; }
+.ap-fav.is-on { color: #e8173f; border-color: #e8173f; }
+.ap-fav.is-on svg path { fill: currentColor; }
