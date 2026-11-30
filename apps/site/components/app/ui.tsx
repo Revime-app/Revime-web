@@ -67,8 +67,10 @@ export const euroFmt = (cents: number) =>
 
 /** « il y a 3 h », « hier », « il y a 4 j » - short, like the app's lists. */
 export function ago(iso: string): string {
-  const h = (Date.now() - new Date(iso).getTime()) / 3_600_000;
-  if (h < 1) return 'à l’instant';
+  const min = (Date.now() - new Date(iso).getTime()) / 60_000;
+  if (min < 2) return 'à l’instant';
+  if (min < 60) return `il y a ${Math.floor(min)} min`;
+  const h = min / 60;
   if (h < 24) return `il y a ${Math.floor(h)} h`;
   const d = Math.floor(h / 24);
   return d === 1 ? 'hier' : `il y a ${d} j`;
