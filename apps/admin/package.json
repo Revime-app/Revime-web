@@ -16,7 +16,7 @@
     "@revime/tokens": "*",
     "better-auth": "^1.6.25",
     "lucide-react": "^0.469.0",
-    "next": "16.2.12",
+    "next": "16.4.6",
     "qrcode.react": "4.2.0",
     "react": "19.2.3",
     "react-dom": "19.2.3"

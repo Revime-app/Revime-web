@@ -278,7 +278,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
             <legend>
               <h2>Livraison</h2>
             </legend>
-            {options.map((o) => (
+            {options.filter((o) => !locked || o.id === chosen).map((o) => (
               <label key={o.id} className="ap-choice" data-active={o.id === chosen || undefined}>
                 <input type="radio" name="delivery" checked={o.id === chosen} onChange={() => setDelivery(o.id)} />
                 <span>
@@ -302,6 +302,46 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
           <fieldset className="ap-fieldset-plain" disabled={locked}>
             <Withdrawal isPro={isPro} pref={pref} setPref={setPref} accepted={accepted} setAccepted={setAccepted} />
           </fieldset>
+
+          {session && (
+            <section className="ap-box ap-paycard" aria-labelledby="pay-card-title">
+              <h2 id="pay-card-title">Paiement par carte</h2>
+              <p className="ap-hint">Chiffré par Stripe. REVIME ne voit jamais votre numéro de carte.</p>
+            {DEMO && (
+              <div className="ap-stack">
+                <div className="ap-cardstub">Ici s’affiche le formulaire de carte sécurisé de Stripe.</div>
+                <button className="ap-btn ap-btn--primary ap-btn--block ap-btn--lg" onClick={() => done(session.commandeId)}>
+                  Payer {euroFmt(amounts.totalCents)} en toute sécurité
+                </button>
+              </div>
+            )}
+
+            {!DEMO && session.publishableKey && (
+              <Elements
+                stripe={stripeFor(session.publishableKey)}
+                options={{
+                  clientSecret: session.paymentIntentClientSecret,
+                  locale: 'fr',
+                  appearance: {
+                    theme: 'stripe',
+                    variables: {
+                      colorPrimary: '#f61b39',
+                      colorText: '#010524',
+                      colorDanger: '#f61b39',
+                      borderRadius: '12px',
+                      fontFamily: '"Google Sans Flex", system-ui, sans-serif',
+                    },
+                  },
+                }}
+              >
+                <CardForm total={amounts.totalCents} demandeId={id} commandeId={session.commandeId} onPaid={() => done(session.commandeId)} />
+              </Elements>
+            )}
+            {!DEMO && !session.publishableKey && (
+              <p className="ap-error">Configuration de paiement incomplète. Contactez le support REVIME.</p>
+            )}
+            </section>
+          )}
         </div>
 
         <aside className="ap-stack ap-pay__aside">
@@ -342,39 +382,6 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
             </div>
           )}
 
-          {session && DEMO && (
-            <div className="ap-stack">
-              <div className="ap-cardstub">Ici s’affiche le formulaire de carte sécurisé de Stripe.</div>
-              <button className="ap-btn ap-btn--primary ap-btn--block ap-btn--lg" onClick={() => done(session.commandeId)}>
-                Payer {euroFmt(amounts.totalCents)} en toute sécurité
-              </button>
-            </div>
-          )}
-
-          {session && !DEMO && session.publishableKey && (
-            <Elements
-              stripe={stripeFor(session.publishableKey)}
-              options={{
-                clientSecret: session.paymentIntentClientSecret,
-                locale: 'fr',
-                appearance: {
-                  theme: 'stripe',
-                  variables: {
-                    colorPrimary: '#f61b39',
-                    colorText: '#010524',
-                    colorDanger: '#f61b39',
-                    borderRadius: '12px',
-                    fontFamily: '"Google Sans Flex", system-ui, sans-serif',
-                  },
-                },
-              }}
-            >
-              <CardForm total={amounts.totalCents} demandeId={id} commandeId={session.commandeId} onPaid={() => done(session.commandeId)} />
-            </Elements>
-          )}
-          {session && !DEMO && !session.publishableKey && (
-            <p className="ap-error">Configuration de paiement incomplète. Contactez le support REVIME.</p>
-          )}
         </aside>
       </div>
     </div>

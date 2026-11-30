@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { nextStep } from '../../lib/client/next-step';
-import { VERIFIED_BADGE_LABEL, type DemandeListItem, type DirectoryCardDto, type PublicDemandeView } from '@revime/shared';
+import { VERIFIED_BADGE_LABEL, type DemandeListItem, type PublicDemandeView, type RepairerCardDto } from '@revime/shared';
 import { CategoryIcon, iconForLabel } from './categories';
 import { IconChevronRight, IconPin, IconShieldCheck } from './icons';
 import { Badge, MACRO_STEPS, Stars, ago, demandeStatus, euroFmt, initials, macroStep } from './ui';
@@ -43,7 +43,11 @@ export function DemandeTile({ d, onOpen }: { d: PublicDemandeView; onOpen?: () =
 }
 
 /** One réparateur in a list: his face first, then how trusted he is and where he works. */
-export function RepairerCard({ r }: { r: DirectoryCardDto }) {
+/**
+ * Directory rows carry `distanceKm`; favourites (`GET /favorites/repairers`) return the plain
+ * `RepairerCardDto`, without it. Treat a missing distance like an unknown one.
+ */
+export function RepairerCard({ r }: { r: RepairerCardDto & { distanceKm?: number | null } }) {
   return (
     <Link href={`/reparateurs/${r.userId}`} className="ap-rcard ap-spot">
       <span className="ap-rcard__cover" aria-hidden="true">
@@ -53,7 +57,7 @@ export function RepairerCard({ r }: { r: DirectoryCardDto }) {
         ) : (
           <span className="ap-rcard__initials">{initials(r.displayName)}</span>
         )}
-        {r.distanceKm !== null && <span className="ap-tile__budget">{r.distanceKm.toString().replace('.', ',')} km</span>}
+        {r.distanceKm != null && <span className="ap-tile__budget">{r.distanceKm.toString().replace('.', ',')} km</span>}
       </span>
       <span className="ap-rcard__body">
         <span className="ap-rcard__name">{r.displayName}</span>

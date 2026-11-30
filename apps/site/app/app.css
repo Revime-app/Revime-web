@@ -3483,10 +3483,16 @@ body {
   font-size: 15px;
   color: var(--ink);
 }
-fieldset:disabled .ap-choice,
 fieldset:disabled .ap-check {
   opacity: 0.6;
   cursor: default;
+}
+/* Once the payment step has started, only the chosen option is left: it stays fully legible. */
+fieldset:disabled .ap-choice {
+  cursor: default;
+}
+fieldset:disabled .ap-choice input {
+  opacity: 1;
 }
 .ap-fieldset-plain {
   border: 0;
@@ -6911,3 +6917,18 @@ button.ap-back {
 
 /* A title or a message typed without spaces (a long link, « aaaa… ») wraps instead of widening the page. */
 .ap-main :where(h1, h2, h3, h4, p, li, strong, blockquote) { overflow-wrap: break-word; }
+
+/* Card form in the main column (not squeezed into the summary column). */
+.ap-paycard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ap-paycard .ap-hint {
+  margin-top: -8px;
+}
+.ap-note a {
+  color: inherit;
+  text-decoration: underline;
+  font-weight: 600;
+}

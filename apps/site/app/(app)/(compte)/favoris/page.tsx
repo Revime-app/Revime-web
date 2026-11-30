@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { DirectoryCardDto, FavoriteDemandeItem } from '@revime/shared';
+import type { FavoriteDemandeItem, RepairerCardDto } from '@revime/shared';
 import { useRequireSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { RepairerCard } from '../../../../components/app/cards';
@@ -13,7 +13,7 @@ import Link from 'next/link';
 export default function FavorisPage() {
   const me = useRequireSession();
   const [tab, setTab] = useState<'reparateurs' | 'demandes'>('reparateurs');
-  const reps = useApi<DirectoryCardDto[]>(me && tab === 'reparateurs' ? '/favorites/repairers' : null);
+  const reps = useApi<RepairerCardDto[]>(me && tab === 'reparateurs' ? '/favorites/repairers' : null);
   const dems = useApi<FavoriteDemandeItem[]>(me && tab === 'demandes' ? '/favorites/demandes' : null);
   if (!me) return <Loader />;
   const cur = tab === 'reparateurs' ? reps : dems;
