@@ -7,7 +7,12 @@ import {
   DELAY_OPTIONS,
   PARTS_OPTIONS,
   WARRANTY_OPTIONS,
+  offerBlock,
+  businessStepRefusal,
+  type BusinessStatusResponse,
   type CreateOfferInput,
+  type IdentityStatusResponse,
+  type OfferBlock,
   type DemandeDto,
   type MyParticularQuotaResponse,
   type RepairerProfileDto,
@@ -36,6 +41,11 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
   const demande = useApi<DemandeDto>(me ? `/demandes/${id}` : null);
   const mine = useApi<RepairerProfileDto>(me ? `/repairers/${me.id}` : null);
   const quota = useApi<MyParticularQuotaResponse>(me && me.repairer?.kind === 'INDIVIDUAL' ? '/users/me/particular-quota' : null);
+  // The app's `useOfferBlock`: why the server would refuse the offer, said BEFORE the form.
+  const level = me?.profile.verificationLevel ?? 'NONE';
+  const kind = me?.repairer?.kind ?? null;
+  const identity = useApi<IdentityStatusResponse>(me?.profile.repairerEnabled && me?.connectEnabled ? '/identity/status' : null);
+  const business = useApi<BusinessStatusResponse>(me && kind === 'PRO' && level === 'IDENTITY' ? '/business/status' : null);
 
   const [price, setPrice] = useState('');
   const [hours, setHours] = useState<number>(48);
@@ -75,6 +85,17 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
   const cents = Math.round(Number(price.replace(',', '.')) * 100);
   const priceOk = Number.isFinite(cents) && cents > 0;
   const blocked = quota.data?.offerBlockedMessage ?? null;
+  const gate: OfferBlock | null = offerBlock({
+    level,
+    kind,
+    identityStatus: identity.data?.status ?? null,
+    lastErrorCode: identity.data?.lastErrorCode ?? null,
+    identityDecision: identity.data?.decision ?? null,
+    businessStatus: business.data?.status ?? null,
+    basicRequired: me.verificationRequired === true,
+    identityRequired: Boolean(me.identityRequired && me.connectEnabled),
+  });
+  if (gate) return <OfferGate block={gate} />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -246,6 +267,59 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </p>
           </section>
         </aside>
+      </div>
+    </div>
+  );
+}
+
+/** The app's `OfferGateSheet` copy, as a page: what is missing, and where to do it. */
+const GATE: Record<OfferBlock, { title: string; body: string; href: string | null; cta: string | null }> = {
+  IDENTITY: {
+    title: 'Vérifiez votre identité pour envoyer votre offre',
+    body: "Pour la sécurité de tous, chaque réparateur doit vérifier son identité avant de proposer une réparation. Ça ne se fait qu'une fois.",
+    href: '/statut-verification',
+    cta: 'Vérifier mon identité',
+  },
+  IDENTITY_PENDING: {
+    title: 'Vérification en cours',
+    body: 'Vos documents ont bien été transmis. Vous pourrez envoyer des offres dès que votre vérification sera validée.',
+    href: null,
+    cta: null,
+  },
+  BUSINESS: {
+    title: 'Vérifiez votre entreprise pour envoyer votre offre',
+    body: "Pour envoyer une offre en tant que professionnel, votre entreprise doit être vérifiée. Ça ne se fait qu'une fois.",
+    href: '/entreprise',
+    cta: 'Vérifier mon entreprise',
+  },
+  BUSINESS_REDO: {
+    title: 'Vérifiez votre entreprise pour envoyer votre offre',
+    body: businessStepRefusal('REJECTED') ?? '',
+    href: '/entreprise',
+    cta: 'Vérifier mon entreprise',
+  },
+  BUSINESS_PENDING: { title: 'Vérification en cours', body: businessStepRefusal('PENDING') ?? '', href: null, cta: null },
+  BASIC: {
+    title: 'Confirmez votre compte pour envoyer votre offre',
+    body: "Pour envoyer une offre, confirmez votre adresse e-mail ou votre numéro de mobile. Cela prend moins d'une minute.",
+    href: '/verification',
+    cta: 'Confirmer mon compte',
+  },
+};
+
+function OfferGate({ block }: { block: OfferBlock }) {
+  const c = GATE[block];
+  return (
+    <div className="ap-page ap-narrow">
+      <Link href="/demandes" className="ap-crumb">‹ Demandes près de chez moi</Link>
+      <div className="ap-empty">
+        <strong>{c.title}</strong>
+        <span>{c.body}</span>
+        {c.href && c.cta && (
+          <Link href={c.href} className="ap-btn ap-btn--pro">
+            {c.cta}
+          </Link>
+        )}
       </div>
     </div>
   );
