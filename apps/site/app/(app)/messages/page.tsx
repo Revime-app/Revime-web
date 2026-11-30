@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import {
   MESSAGE_BODY_MAX,
+  WARRANTY_NONE,
+  delayLabel,
   REPORT_REASONS,
   REPORT_REASON_LABEL,
   type ReportReason,
@@ -240,9 +242,6 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
           </strong>
           <span>{t.subject}</span>
         </div>
-        {t.demandeId && (
-          <Link href={`/mes-demandes/${t.demandeId}`} className="ap-btn ap-btn--secondary ap-btn--sm">Voir la demande</Link>
-        )}
         <div className="ap-thread__menu">
           <button
             type="button"
@@ -282,12 +281,35 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
       {notice && <p className="ap-published" role="status">{notice}</p>}
       {error && blocked && <p className="ap-error" role="alert">{error}</p>}
 
-      {t.offerRecap && (
-        <div className="ap-thread__recap">
-          <span>Offre : {t.offerRecap.object}</span>
-          <strong>{euroFmt(t.offerRecap.priceCents)}</strong>
+      {/* As in the app's conversation: once paid, the order's card (number, state, total) opening the
+          order page; before, the « Offre concernée » summary. The old « Voir la demande » button
+          opened the client's page for everyone, a « Ressource introuvable » on the réparateur's side. */}
+      {t.transaction ? (
+        <Link href={`/commandes/${t.transaction.commandeId}`} className="ap-thread__tx">
+          <span className="ap-thread__txtop">
+            <span className="ap-thread__txnum">{t.transaction.orderNumber || 'COMMANDE'}</span>
+            {(() => {
+              const b = txBadge(t.transaction);
+              return <span className="ap-thread__txbadge" style={{ background: b.bg, color: b.color }}>{b.label}</span>;
+            })()}
+          </span>
+          <span className="ap-thread__txbody">
+            <strong>{t.transaction.title}</strong>
+            <strong>{euroFmt(t.transaction.totalCents)}</strong>
+          </span>
+          <span className="ap-thread__txcta">Voir les détails de la transaction ›</span>
+        </Link>
+      ) : t.offerRecap ? (
+        <div className="ap-thread__recap ap-thread__recap--card">
+          <span className="ap-thread__recaplabel">Offre concernée</span>
+          <strong>{t.offerRecap.object}</strong>
+          <span>
+            {euroFmt(t.offerRecap.priceCents)} · sous {delayLabel(t.offerRecap.delayHours)}
+            {t.offerRecap.warrantyLabel && t.offerRecap.warrantyLabel !== WARRANTY_NONE ? ` · Garantie ${t.offerRecap.warrantyLabel}` : ''}
+          </span>
+          {t.demandeId && <Link href={`/demandes/${t.demandeId}`} className="ap-link">Voir la demande</Link>}
         </div>
-      )}
+      ) : null}
 
       <div className="ap-thread__body">
         <p className="ap-msg ap-msg--system">
@@ -402,4 +424,23 @@ export default function MessagesPage() {
       <Inbox />
     </Suspense>
   );
+}
+
+/** The app's `getTxBadge` (conversation-tx.ts): the order's state on the conversation card. */
+function txBadge(tx: { status: string; step: string | null; disputeOpen: boolean }): { label: string; bg: string; color: string } {
+  if (tx.disputeOpen) return { label: 'Suspendue — litige', bg: '#fee2e2', color: '#b91c1c' };
+  if (tx.status === 'REFUNDED') return { label: 'Remboursée', bg: '#fee2e2', color: '#b91c1c' };
+  if (tx.status === 'ABANDONED') return { label: 'Annulée', bg: '#f3f4f6', color: '#6b7280' };
+  if (tx.status === 'PENDING_PAYMENT') return { label: 'Paiement en attente', bg: '#fef3c7', color: '#b45309' };
+  switch (tx.step) {
+    case 'RELEASED': return { label: 'Fonds débloqués', bg: '#dcfce7', color: '#15803d' };
+    case 'AWAITING_VALIDATION': return { label: 'Validation client', bg: '#fef3c7', color: '#b45309' };
+    case 'REPAIR_DONE': return { label: 'Réparation terminée', bg: '#dcfce7', color: '#15803d' };
+    case 'REPAIR_STARTED': return { label: 'Réparation en cours', bg: '#e0e7ff', color: '#3730a3' };
+    case 'PARCEL_SENT': return { label: 'Colis envoyé', bg: '#e0f2fe', color: '#0369a1' };
+    case 'PARCEL_RECEIVED': return { label: 'Colis reçu', bg: '#e0f2fe', color: '#0369a1' };
+    case 'RETURN_SENT': return { label: 'Colis retour envoyé', bg: '#e0f2fe', color: '#0369a1' };
+    case 'RETURN_RECEIVED': return { label: 'Colis retour reçu', bg: '#e0f2fe', color: '#0369a1' };
+    default: return { label: 'Paiement effectué', bg: '#dcfce7', color: '#15803d' };
+  }
 }
