@@ -28,7 +28,9 @@ function Missions() {
   const done = (c: CommandeListItem) => c.step === 'RELEASED' || c.status === 'REFUNDED' || c.status === 'ABANDONED';
   const live = all.filter((c) => c.status === 'PAID' && !done(c));
   const finished = all.filter((c) => done(c) && c.status !== 'ABANDONED');
-  const earned = all.filter((c) => c.step === 'RELEASED' && c.status === 'PAID').reduce((s, c) => s + c.payoutCents, 0);
+  // Paid out for real only: a validated order whose transfer waits for the payout setup is « en attente » (app's payoutHoldView).
+  const earned = all.filter((c) => c.step === 'RELEASED' && c.status === 'PAID' && c.hasStripeTransfer !== false).reduce((s, c) => s + c.payoutCents, 0);
+  const held = all.filter((c) => c.step === 'RELEASED' && c.status === 'PAID' && c.hasStripeTransfer === false && !c.disputeOpen).reduce((s, c) => s + c.payoutCents, 0);
   const coming = live.reduce((s, c) => s + c.payoutCents, 0);
   const shown = tab === 'cours' ? live : finished;
 
@@ -118,6 +120,12 @@ function Missions() {
             <h3>Vos revenus</h3>
             <p><strong style={{ color: '#010524', fontSize: 22 }}><CountUp value={earned} money /></strong> gagnés sur REVIME</p>
             <p><strong style={{ color: '#010524' }}>{euroFmt(coming)}</strong> à venir, versés à la validation du client</p>
+            {held > 0 && (
+              <p>
+                <strong style={{ color: '#c4002c' }}>{euroFmt(held)}</strong> en attente de votre configuration.{' '}
+                <Link href="/statut-verification" className="ap-link">Terminer ma configuration</Link>
+              </p>
+            )}
           </div>
           <div className="card">
             <span className="sq"><Huge name="Alert02" size={22} /></span>

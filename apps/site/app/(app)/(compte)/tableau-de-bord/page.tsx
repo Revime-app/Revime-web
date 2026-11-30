@@ -122,7 +122,9 @@ export default function DashboardPage() {
   const list = missions.data ?? [];
   const live = list.filter(isLiveMission);
   const mine = live.filter(myTurn);
-  const earned = list.filter((c) => c.step === 'RELEASED' && c.status === 'PAID').reduce((s, c) => s + c.payoutCents, 0);
+  // Paid out for real only: a validated order whose transfer waits for the payout setup is « en attente » (app's payoutHoldView).
+  const earned = list.filter((c) => c.step === 'RELEASED' && c.status === 'PAID' && c.hasStripeTransfer !== false).reduce((s, c) => s + c.payoutCents, 0);
+  const held = list.filter((c) => c.step === 'RELEASED' && c.status === 'PAID' && c.hasStripeTransfer === false && !c.disputeOpen).reduce((s, c) => s + c.payoutCents, 0);
   const coming = live.reduce((s, c) => s + c.payoutCents, 0);
   const pending = (offers.data ?? []).filter((o) => o.status === 'SENT').length;
   const todo = dash.data?.todo ?? [];
@@ -210,7 +212,9 @@ export default function DashboardPage() {
           <Link href="/mes-missions?vue=revenus" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="muted" style={{ fontSize: 13 }}>Gagné sur REVIME</span>
             <strong><CountUp value={earned} money /></strong>
-            <span style={{ fontSize: 13, color: '#146c3a', fontWeight: 700 }}>Versé à la validation du client</span>
+            <span style={{ fontSize: 13, color: held > 0 ? '#c4002c' : '#146c3a', fontWeight: 700 }}>
+              {held > 0 ? `${euroFmt(held)} en attente : terminez votre configuration` : 'Versé à la validation du client'}
+            </span>
           </Link>
           <Link href="/mes-missions?vue=revenus" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="muted" style={{ fontSize: 13 }}>À venir</span>

@@ -83,6 +83,8 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
   const { id } = use(params);
   const me = useRequireSession();
   const res = useApi<CommandeDto>(me ? `/commandes/${id}` : null);
+  // For the app's « Paiement en attente » (fiscal-hold.ts): is « Virements » done?
+  const connect = useApi<{ transfersActive: boolean }>(me?.profile.repairerEnabled ? '/connect/status' : null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reviewed, setReviewed] = useState(false);
@@ -132,11 +134,19 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
     }
   }
 
+  // The app's `payoutHoldView` (V8 FND8-016): validated, but nothing transferred yet because the
+  // réparateur's payouts (or, for a particulier, his fiscal information) are not set up. The server
+  // holds the money and pays it once that is done; never say « vous avez été payé » here.
+  const held =
+    role === 'REPAIRER' && step === 'RELEASED' && c.status === 'PAID' && c.hasStripeTransfer === false && !c.disputeOpen;
+  const fiscalOnly =
+    held && connect.data?.transfersActive === true && me.repairer?.kind === 'INDIVIDUAL' && me.repairer.fiscalCompleted !== true;
+
   let headline: string;
   if (c.status === 'REFUNDED') headline = 'Remboursée';
   else if (c.disputeOpen) headline = 'Litige en cours : REVIME examine la situation';
   else if (policy.frozen) headline = role === 'REPAIRER' ? 'Le client demande l’annulation' : 'Demande d’annulation envoyée';
-  else if (step === 'RELEASED') headline = role === 'REPAIRER' ? 'Terminée : vous avez été payé' : 'Terminée';
+  else if (step === 'RELEASED') headline = role === 'REPAIRER' ? (held ? `Paiement en attente : ${euroFmt(c.payoutCents)}` : 'Terminée : vous avez été payé') : 'Terminée';
   else if (advanceable || validatable) headline = 'À vous de jouer';
   else headline = role === 'REPAIRER' ? 'En attente du client' : `${c.repairerName} s’en occupe`;
 
@@ -147,9 +157,21 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
       <div className="ap-commande__grid">
         <div className="ap-stack">
           <section className={`ap-box ap-commande__now${advanceable || validatable ? ' is-you' : ''}`} aria-live="polite">
-            {step === 'RELEASED' && c.status === 'PAID' && <SuccessMark />}
+            {step === 'RELEASED' && c.status === 'PAID' && !held && <SuccessMark />}
             <p className="ap-commande__eyebrow">Où en est la réparation</p>
             <h2>{headline}</h2>
+            {held && (
+              <>
+                <p>
+                  {fiscalOnly
+                    ? 'Complétez vos informations fiscales pour recevoir votre paiement.'
+                    : 'Votre paiement vous attend : terminez votre configuration pour le recevoir.'}
+                </p>
+                <Link href={fiscalOnly ? '/fiscalite' : '/statut-verification'} className="ap-btn ap-btn--primary ap-btn--pro ap-btn--lg">
+                  {fiscalOnly ? 'Compléter mes informations fiscales' : 'Terminer ma configuration'}
+                </Link>
+              </>
+            )}
 
             {advanceable && next && (
               <>
@@ -240,7 +262,11 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
               <>
                 <div className="ap-sum__row"><span>Prix de la réparation</span><span>{euroFmt(c.repairCents)}</span></div>
                 <div className="ap-sum__row ap-sum__row--total"><span>Vous recevez</span><span>{euroFmt(c.payoutCents)}</span></div>
-                <p className="ap-hint">Versé sur votre compte quand le client valide la réparation.</p>
+                <p className="ap-hint">
+                  {held
+                    ? 'Le client a validé : REVIME garde votre argent et vous le verse dès que votre configuration est terminée.'
+                    : 'Versé sur votre compte quand le client valide la réparation.'}
+                </p>
               </>
             ) : (
               <>
