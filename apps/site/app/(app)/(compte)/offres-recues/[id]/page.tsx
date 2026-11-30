@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import type { DemandeListItem, ReceivedOfferListItem } from '@revime/shared';
+import type { DemandeListItem, OfferDto, ReceivedOfferListItem } from '@revime/shared';
 import { useRequireSession } from '../../../../../lib/client/session';
 import { useApi } from '../../../../../lib/client/use-api';
 import { Loader } from '../../../../../components/app/ui';
@@ -17,6 +17,7 @@ export default function OffresDemandePage() {
   const { id } = useParams<{ id: string }>();
   const offers = useApi<ReceivedOfferListItem[]>(me ? '/offers/received' : null, { refreshMs: 30_000 });
   const mine = useApi<DemandeListItem[]>(me ? '/demandes/mine' : null, { refreshMs: 30_000 });
+  const full = useApi<OfferDto[]>(me ? `/demandes/${id}/offers` : null, { refreshMs: 30_000 });
   const [sort, setSort] = useState<OfferSort>('recent');
   if (!me) return <Loader />;
   const d = mine.data?.find((x) => x.id === id);
@@ -48,7 +49,7 @@ export default function OffresDemandePage() {
           {list.length === 0 ? (
             <p className="grey" style={{ marginTop: 16 }}>Aucune offre en attente sur cette demande pour l’instant.</p>
           ) : (
-            <OfferGrid list={list} demandeId={id} sort={sort} />
+            <OfferGrid list={list} demandeId={id} sort={sort} details={full.data ?? undefined} />
           )}
           <SafeNote />
         </section>

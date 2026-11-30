@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { delayLabel, type ReceivedOfferListItem } from '@revime/shared';
+import { VERIFIED_BADGE_LABEL, delayLabel, type OfferDto, type ReceivedOfferListItem } from '@revime/shared';
 import { ago, euroFmt, initials } from '../app/ui';
 import { Huge } from '../app/huge';
 
@@ -19,7 +19,18 @@ export function sortOffers(list: ReceivedOfferListItem[], sort: OfferSort) {
 }
 
 /** The offers of one demande, side by side, with the cheapest and the fastest marked. */
-export function OfferGrid({ list, demandeId, sort }: { list: ReceivedOfferListItem[]; demandeId: string; sort: OfferSort }) {
+export function OfferGrid({
+  list,
+  demandeId,
+  sort,
+  details,
+}: {
+  list: ReceivedOfferListItem[];
+  demandeId: string;
+  sort: OfferSort;
+  /** The full offers (`GET /demandes/:id/offers`): warranty, parts, where, the repairer's word. */
+  details?: OfferDto[];
+}) {
   const cheapest = Math.min(...list.map((o) => o.priceCents));
   const fastest = Math.min(...list.map((o) => o.delayHours));
   return (
@@ -41,11 +52,28 @@ export function OfferGrid({ list, demandeId, sort }: { list: ReceivedOfferListIt
               </div>
             </div>
             <span className="price">{euroFmt(o.priceCents)}</span>
-            <div>
-              <div className="kv"><span>Délai</span><strong>{delayLabel(o.delayHours)}</strong></div>
-            </div>
+            {(() => {
+              const full = details?.find((x) => x.id === o.id);
+              return (
+                <div>
+                  {full?.verifiedBadge && <p className="grey" style={{ fontSize: 13, marginBottom: 6 }}>✓ {VERIFIED_BADGE_LABEL[full.verifiedBadge]}</p>}
+                  <div className="kv"><span>Délai</span><strong>{delayLabel(o.delayHours)}</strong></div>
+                  {full && (
+                    <>
+                      <div className="kv"><span>Garantie</span><strong>{full.warrantyLabel}</strong></div>
+                      <div className="kv"><span>Pièces</span><strong>{full.partsLabel}</strong></div>
+                      <div className="kv">
+                        <span>Où</span>
+                        <strong>{full.travel === 'HOME' ? 'Il se déplace' : 'En atelier'}{full.acceptsParcel ? ' · colis possible' : ''}</strong>
+                      </div>
+                      {full.comment && <p style={{ fontSize: 14, marginTop: 8 }}>« {full.comment} »</p>}
+                    </>
+                  )}
+                </div>
+              );
+            })()}
             <div className="acts">
-              <Link href={`/mes-demandes/${demandeId}`} className={tags.length ? 'btn btn-red btn-sm' : 'btn btn-navy btn-sm'}>
+              <Link href={`/mes-demandes/${demandeId}/paiement?offre=${o.id}`} className={tags.length ? 'btn btn-red btn-sm' : 'btn btn-navy btn-sm'}>
                 Choisir cette offre
               </Link>
             </div>

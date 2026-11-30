@@ -8,6 +8,8 @@ import {
   PARTS_OPTIONS,
   WARRANTY_OPTIONS,
   offerBlock,
+  mayOfferWarranty,
+  WARRANTY_NONE,
   businessStepRefusal,
   type BusinessStatusResponse,
   type CreateOfferInput,
@@ -50,7 +52,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
 
   const [price, setPrice] = useState('');
   const [hours, setHours] = useState<number>(48);
-  const [warranty, setWarranty] = useState<Warranty>('3 mois');
+  const [warranty, setWarranty] = useState<Warranty>(WARRANTY_NONE as Warranty);
   const [parts, setParts] = useState<Parts>('Pièce compatible');
   const [travel, setTravel] = useState<'WORKSHOP' | 'HOME'>('WORKSHOP');
   const [parcel, setParcel] = useState(false);
@@ -86,6 +88,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
   const cents = Math.round(Number(price.replace(',', '.')) * 100);
   const priceOk = Number.isFinite(cents) && cents > 0;
   const blocked = quota.data?.offerBlockedMessage ?? null;
+  const canWarrant = mayOfferWarranty(me.profile.verificationLevel);
   const gate: OfferBlock | null = offerBlock({
     level,
     kind,
@@ -108,7 +111,8 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
       const input: CreateOfferInput = {
         priceCents: cents,
         delayHours: hours,
-        warrantyLabel: warranty,
+        // CF-31, as in the app: the warranty is for verified businesses only.
+        warrantyLabel: canWarrant ? warranty : (WARRANTY_NONE as Warranty),
         partsLabel: parts,
         travel,
         acceptsParcel: parcel,
@@ -200,9 +204,13 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </fieldset>
             <fieldset className="ap-chips">
               <legend>Garantie</legend>
-              {WARRANTY_OPTIONS.map((w) => (
-                <button key={w} type="button" aria-pressed={warranty === w} onClick={() => setWarranty(w)}>{w}</button>
-              ))}
+              {canWarrant ? (
+                WARRANTY_OPTIONS.map((w) => (
+                  <button key={w} type="button" aria-pressed={warranty === w} onClick={() => setWarranty(w)}>{w}</button>
+                ))
+              ) : (
+                <p className="ap-hint">Réservée aux professionnels avec une entreprise vérifiée.</p>
+              )}
             </fieldset>
             <fieldset className="ap-chips">
               <legend>Pièces</legend>
@@ -263,7 +271,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </span>
             <span className="ap-offer__facts">
               <span><small>Délai</small>{DELAY_OPTIONS.find((o) => o.hours === hours)?.label}</span>
-              <span><small>Garantie</small>{warranty}</span>
+              <span><small>Garantie</small>{canWarrant ? warranty : WARRANTY_NONE}</span>
               <span><small>Pièces</small>{parts}</span>
             </span>
             <span className="ap-offer__where">{travel === 'HOME' ? 'Chez le client' : 'En atelier'}{parcel ? ' ou par colis' : ''}</span>
