@@ -47,6 +47,7 @@ export function AccountMenu() {
         { href: '/mes-missions', label: 'Mes réparations', icon: 'Wrench01' },
         { href: '/statut-verification', label: 'Configuration', icon: 'CheckmarkBadge01' },
         { href: '/profil-pro', label: 'Mon profil public', icon: 'UserCheck01' },
+        { href: '/favoris', label: 'Mes favoris', icon: 'Favourite' },
         { href: '/parametres', label: 'Paramètres', icon: 'Settings01' },
       ]
     : [

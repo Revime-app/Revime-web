@@ -10,7 +10,9 @@ import { IconHeart } from './icons';
  * The app's heart on a repairer's page: `PUT` / `DELETE /favorites/repairers/:userId`.
  * Signed out, it asks for the login first and comes back to this page.
  */
-export function FavoriteButton({ repairerUserId }: { repairerUserId: string }) {
+export function FavoriteButton({ repairerUserId, demandeId }: { repairerUserId?: string; demandeId?: string }) {
+  const kind = demandeId ? 'demandes' : 'repairers';
+  const target = (demandeId ?? repairerUserId)!;
   const { status, me } = useSession();
   const router = useRouter();
   const [on, setOn] = useState(false);
@@ -19,12 +21,12 @@ export function FavoriteButton({ repairerUserId }: { repairerUserId: string }) {
   useEffect(() => {
     if (status !== 'in') return;
     api
-      .get<{ userId: string }[]>('/favorites/repairers')
-      .then((list) => setOn(list.some((r) => r.userId === repairerUserId)))
+      .get<{ userId?: string; id?: string }[]>(`/favorites/${kind}`)
+      .then((list) => setOn(list.some((r) => (kind === 'demandes' ? r.id : r.userId) === target)))
       .catch(() => {});
-  }, [status, repairerUserId]);
+  }, [status, kind, target]);
 
-  if (me?.id === repairerUserId) return null;
+  if (!demandeId && me?.id === repairerUserId) return null;
 
   async function toggle() {
     if (status !== 'in') {
@@ -35,8 +37,8 @@ export function FavoriteButton({ repairerUserId }: { repairerUserId: string }) {
     setOn(next);
     setBusy(true);
     try {
-      if (next) await api.put(`/favorites/repairers/${repairerUserId}`);
-      else await api.del(`/favorites/repairers/${repairerUserId}`);
+      if (next) await api.put(`/favorites/${kind}/${target}`);
+      else await api.del(`/favorites/${kind}/${target}`);
     } catch {
       setOn(!next);
     } finally {

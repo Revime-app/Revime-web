@@ -48,7 +48,7 @@ export default function FavorisPage() {
       {tab === 'demandes' && dems.data && dems.data.length > 0 && (
         <div className="ap-stack">
           {dems.data.map((d) => (
-            <Link key={d.id} href="/demandes" className="ap-offrow">
+            <Link key={d.id} href={`/demandes/${d.id}/offre`} className="ap-offrow">
               <span className="ap-offrow__thumb" aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {d.photoUrl && <img src={d.photoUrl} alt="" />}

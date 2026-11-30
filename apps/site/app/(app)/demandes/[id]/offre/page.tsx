@@ -22,6 +22,7 @@ import { useRequireSession } from '../../../../../lib/client/session';
 import { useApi } from '../../../../../lib/client/use-api';
 import { CategoryIcon, iconForLabel } from '../../../../../components/app/categories';
 import { SuccessMark } from '../../../../../components/app/SuccessMark';
+import { FavoriteButton } from '../../../../../components/app/FavoriteButton';
 import { IconPin, IconShieldCheck } from '../../../../../components/app/icons';
 import { Loader, Stars, ago, euroFmt, initials } from '../../../../../components/app/ui';
 
@@ -156,7 +157,10 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
               <CategoryIcon path={iconForLabel(d.category.labelFr)} size={26} />
             </span>
             <div>
-              <p className="ap-tile__cat">{d.category.labelFr}</p>
+              <p className="ap-tile__cat" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                {d.category.labelFr}
+                <FavoriteButton demandeId={d.id} />
+              </p>
               <strong>{d.title}</strong>
               <p className="ap-tile__meta">
                 <IconPin size={14} /> {d.locationLabel} · publiée {ago(d.createdAt)}
@@ -313,7 +317,7 @@ function OfferGate({ block }: { block: OfferBlock }) {
     <div className="ap-page ap-narrow">
       <Link href="/demandes" className="ap-crumb">‹ Demandes près de chez moi</Link>
       <div className="ap-empty">
-        <strong>{c.title}</strong>
+        <strong role="heading" aria-level={1}>{c.title}</strong>
         <span>{c.body}</span>
         {c.href && c.cta && (
           <Link href={c.href} className="ap-btn ap-btn--pro">

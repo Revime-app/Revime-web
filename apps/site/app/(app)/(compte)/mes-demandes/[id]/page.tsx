@@ -386,8 +386,8 @@ function Detail({ id }: { id: string }) {
           <section className="ap-box ap-box--dark">
             <IconShieldCheck size={22} />
             <p>
-              <strong>Protection REVIME.</strong> Vous payez maintenant, le réparateur est payé seulement quand vous
-              validez la réparation.
+              <strong>Protection REVIME.</strong> Vous payez l’offre choisie en ligne, et le réparateur est payé seulement
+              quand vous validez la réparation.
             </p>
           </section>
         </aside>

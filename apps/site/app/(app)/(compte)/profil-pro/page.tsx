@@ -171,9 +171,22 @@ function Hours({ me }: { me: MeResponse }) {
 function ProfilePro() {
   const me = useRequireSession();
   const welcome = useSearchParams().get('bienvenue') === '1';
+  // `#categories` (the dashboard's « Mes catégories »): the sections render once the session and the
+  // category list are in, so wait for the target instead of trying once on mount.
+  const ready = Boolean(me);
   useEffect(() => {
-    if (window.location.hash) document.querySelector(window.location.hash)?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+    const hash = window.location.hash;
+    if (!ready || !hash) return;
+    let tries = 0;
+    const t = setInterval(() => {
+      const el = document.querySelector(hash);
+      if (el && el.getBoundingClientRect().height > 40) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        clearInterval(t);
+      } else if (++tries > 30) clearInterval(t);
+    }, 150);
+    return () => clearInterval(t);
+  }, [ready]);
   if (!me) return <Loader />;
   if (!me.repairer) {
     return (
