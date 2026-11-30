@@ -96,7 +96,6 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
     basicRequired: me.verificationRequired === true,
     identityRequired: Boolean(me.identityRequired && me.connectEnabled),
   });
-  if (gate) return <OfferGate block={gate} />;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -170,6 +169,10 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </div>
           </section>
 
+          {gate ? (
+            <OfferGate block={gate} />
+          ) : (
+          <>
           {blocked && (
             <p className="ap-note">
               {blocked}{' '}
@@ -242,8 +245,11 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
           <button className="ap-btn ap-btn--pro ap-btn--lg ap-btn--block" disabled={busy || Boolean(blocked) || (needsPostal && postalCode.length !== 5)}>
             {busy ? 'Envoi…' : priceOk ? `Envoyer mon offre à ${euroFmt(cents)}` : 'Envoyer mon offre'}
           </button>
+          </>
+          )}
         </form>
 
+        {!gate && (
         <aside className="ap-pay__aside ap-stack">
           <p className="ap-dash__h">Ce que verra le client</p>
           <div className="ap-offer ap-offer--preview" aria-live="polite">
@@ -271,6 +277,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
             </p>
           </section>
         </aside>
+        )}
       </div>
     </div>
   );
@@ -314,17 +321,14 @@ const GATE: Record<OfferBlock, { title: string; body: string; href: string | nul
 function OfferGate({ block }: { block: OfferBlock }) {
   const c = GATE[block];
   return (
-    <div className="ap-page ap-narrow">
-      <Link href="/demandes" className="ap-crumb">‹ Demandes près de chez moi</Link>
-      <div className="ap-empty">
-        <strong role="heading" aria-level={1}>{c.title}</strong>
-        <span>{c.body}</span>
-        {c.href && c.cta && (
-          <Link href={c.href} className="ap-btn ap-btn--pro">
-            {c.cta}
-          </Link>
-        )}
-      </div>
+    <div className="ap-empty" role="status">
+      <strong>{c.title}</strong>
+      <span>{c.body}</span>
+      {c.href && c.cta && (
+        <Link href={c.href} className="ap-btn ap-btn--pro">
+          {c.cta}
+        </Link>
+      )}
     </div>
   );
 }
