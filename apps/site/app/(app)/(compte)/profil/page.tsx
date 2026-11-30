@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { DemandeListItem, RepairerProfileDto } from '@revime/shared';
+import { BUSINESS_REQUIRED_AT_CAP_TEXT, type DemandeListItem, type MyParticularQuotaResponse, type RepairerProfileDto } from '@revime/shared';
 import { useRequireSession, useSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { useConnectStart, useRepairerJourney } from '../../../../lib/client/journey';
@@ -22,8 +22,13 @@ function RepairerBlocks() {
   const { me } = useSession();
   const { loading, journey, connect, verificationLabel } = useRepairerJourney();
   const payouts = useConnectStart();
+  const quota = useApi<MyParticularQuotaResponse>(
+    me?.repairer?.kind === 'INDIVIDUAL' ? '/users/me/particular-quota' : null,
+  );
   if (!me?.repairer) return null;
   const r = me.repairer;
+  const identityOk = me.profile.verificationLevel === 'IDENTITY' || me.profile.verificationLevel === 'BUSINESS';
+  const atCap = quota.data?.quota?.standing === 'REACHED';
   const connectLabel = connect?.transfersActive ? 'Activés' : connect?.status ? 'À compléter' : 'Non configurés';
 
   return (
@@ -55,13 +60,30 @@ function RepairerBlocks() {
         <SettingsRow label="Vérification d'identité" value={verificationLabel ?? '…'} href="/statut-verification" />
       </SettingsSection>
 
-      {r.kind === 'PRO' && (
-        <SettingsSection title="Mon entreprise">
+      {r.kind === 'INDIVIDUAL' && quota.data?.quota && (
+        <SettingsSection title="Plafond particulier">
           <SettingsRow
-            label="Professionnel vérifié"
-            value={me.profile.verificationLevel === 'BUSINESS' ? 'Vérifiée' : 'À vérifier'}
-            href="/entreprise"
+            label="Missions payées"
+            value={`${quota.data.quota.missionsCount} / ${quota.data.quota.missionsMax}`}
+            hint={`Montant encaissé : ${Math.floor(quota.data.quota.amountCollectedCents / 100)} € / ${Math.floor(quota.data.quota.amountMaxCents / 100)} € sur 12 mois`}
           />
+        </SettingsSection>
+      )}
+
+      {(r.kind === 'PRO' || identityOk) && (
+        <SettingsSection title="Mon entreprise">
+          {me.profile.verificationLevel === 'BUSINESS' ? (
+            <SettingsRow label="Professionnel vérifié" value="Vérifiée" href="/entreprise" />
+          ) : r.kind === 'PRO' ? (
+            <SettingsRow label="Professionnel vérifié" value="À vérifier" href="/entreprise" />
+          ) : (
+            <SettingsRow
+              label="Passer en professionnel"
+              value={atCap ? 'Requis' : 'Facultatif'}
+              hint={atCap ? BUSINESS_REQUIRED_AT_CAP_TEXT : 'Vérifiez votre SIREN ou SIRET : badge « Professionnel vérifié » et plus de plafond de 10 missions ou 1 500 €.'}
+              href="/entreprise"
+            />
+          )}
         </SettingsSection>
       )}
 
