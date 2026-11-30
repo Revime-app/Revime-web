@@ -6,7 +6,9 @@ import {
   CANCELLATION_REASON_LABEL,
   STEP_LABEL,
   cancellationPolicy,
+  deriveDisputeTimeline,
   disputePolicy,
+  repairStatus,
   canAdvance,
   canValidate,
   labelReady,
@@ -142,6 +144,8 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
   const fiscalOnly =
     held && connect.data?.transfersActive === true && me.repairer?.kind === 'INDIVIDUAL' && me.repairer.fiscalCompleted !== true;
 
+  const timeline = deriveDisputeTimeline(c);
+
   let headline: string;
   if (c.status === 'REFUNDED') headline = 'Remboursée';
   else if (c.disputeOpen) headline = 'Litige en cours : REVIME examine la situation';
@@ -152,10 +156,11 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="ap-page ap-commande">
-      <PageTitle title={c.demandeTitle} back={back} sub={`${DELIVERY_LABEL[c.delivery]}${c.paidAt ? ` · payée le ${dateFmt.format(new Date(c.paidAt))}` : ''}`} />
+      <PageTitle title="Détails de la commande" back={back} sub={`${DELIVERY_LABEL[c.delivery]}${c.paidAt ? ` · payée le ${dateFmt.format(new Date(c.paidAt))}` : ''}`} />
 
       <div className="ap-commande__grid">
         <div className="ap-stack">
+          <OrderSummary c={c} />
           <section className={`ap-box ap-commande__now${advanceable || validatable ? ' is-you' : ''}`} aria-live="polite">
             {step === 'RELEASED' && c.status === 'PAID' && !held && <SuccessMark />}
             <p className="ap-commande__eyebrow">Où en est la réparation</p>
@@ -240,11 +245,17 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
 
           <section className="ap-box" aria-labelledby="h-steps">
             <h2 id="h-steps">Les étapes</h2>
+            {/* The app's timeline (`deriveDisputeTimeline`): each step with its date and, where it
+                says one, a line under it (« Paiement en attente », the dispute's branch…). */}
             <ol className="ap-timeline">
-              {steps.map((s, i) => (
-                <li key={s} data-state={i < at || step === 'RELEASED' ? 'done' : i === at ? 'now' : 'next'}>
+              {timeline.mainSteps.map((r) => (
+                <li key={r.key} data-state={r.state === 'done' ? 'done' : r.state === 'current' ? 'now' : 'next'}>
                   <span className="ap-timeline__dot" aria-hidden="true" />
-                  <span>{STEP_LABEL[s]}</span>
+                  <span className="ap-timeline__txt">
+                    <span>{r.label}</span>
+                    {r.sub && <small>{r.sub}</small>}
+                  </span>
+                  {r.date && <time className="ap-timeline__date">{r.date}</time>}
                 </li>
               ))}
             </ol>
@@ -257,6 +268,7 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
         </div>
 
         <aside className="ap-stack">
+          <Parties c={c} />
           <section className="ap-box ap-sum">
             {role === 'REPAIRER' ? (
               <>
@@ -291,5 +303,101 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
         </aside>
       </div>
     </div>
+  );
+}
+
+const TONE: Record<string, { bg: string; color: string }> = {
+  verified: { bg: '#dcfce7', color: '#15803d' },
+  neutral: { bg: '#f3f4f6', color: '#4b5563' },
+  amber: { bg: '#fef3c7', color: '#b45309' },
+  danger: { bg: '#fee2e2', color: '#b91c1c' },
+};
+
+/** The app's `CommandeHeaderCard`: photos, order number and state, title, the amount for this
+ * person (paid by the client, received by the réparateur) and the demande's description. */
+function OrderSummary({ c }: { c: CommandeDto }) {
+  const [open, setOpen] = useState(false);
+  const [photo, setPhoto] = useState(0);
+  const status = repairStatus(
+    {
+      demandeStatus: null,
+      offerCount: 0,
+      commande: { status: c.status, step: c.step, disputeOpen: c.disputeOpen, partialRefund: c.partialRefund ?? false, hasStripeTransfer: c.hasStripeTransfer },
+    },
+    c.viewerRole,
+  );
+  const refunded = c.status === 'REFUNDED';
+  const label = c.disputeOpen ? 'Suspendue — litige' : refunded ? (c.partialRefund ? 'Clôturée — remboursée part.' : 'Clôturée — remboursée') : status.label;
+  const tone = TONE[c.disputeOpen ? 'danger' : refunded ? 'neutral' : status.tone] ?? TONE.neutral;
+  const amount = c.viewerRole === 'CLIENT' ? c.totalCents : c.payoutCents;
+  const photos = c.photoUrls ?? [];
+  const long = (c.demandeDescription ?? '').length > 220;
+  return (
+    <section className="ap-box ap-ordsum" aria-label="Résumé de la commande">
+      {photos.length > 0 && (
+        <div className="ap-ordsum__photos">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photos[photo]} alt={`Photo ${photo + 1} sur ${photos.length}`} />
+          {photos.length > 1 && (
+            <div className="ap-ordsum__dots">
+              {photos.map((_, i) => (
+                <button key={i} type="button" aria-label={`Photo ${i + 1}`} aria-current={i === photo} onClick={() => setPhoto(i)} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="ap-ordsum__meta">
+        <span className="ap-ordsum__num">{c.orderNumber}</span>
+        <span className="ap-ordsum__badge" style={{ background: tone.bg, color: tone.color }}>{label}</span>
+      </div>
+      <div className="ap-ordsum__head">
+        <h2>{c.demandeTitle}</h2>
+        <strong>{euroFmt(amount)}</strong>
+      </div>
+      {c.demandeDescription && (
+        <>
+          <p className={open || !long ? 'ap-ordsum__desc' : 'ap-ordsum__desc is-clamped'}>{c.demandeDescription}</p>
+          {long && (
+            <button type="button" className="ap-link" onClick={() => setOpen(!open)}>
+              {open ? 'Voir moins' : 'Voir plus'}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** The app's `CommandePartiesCard`: the client and the réparateur, with « Contacter » to reach the other one. */
+function Parties({ c }: { c: CommandeDto }) {
+  const isClient = c.viewerRole === 'CLIENT';
+  const chat = c.conversationId ? `/messages?c=${c.conversationId}` : '/messages';
+  const person = (name: string, avatarUrl: string | null) =>
+    avatarUrl ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className="ap-avatar ap-avatar--img" src={avatarUrl} alt="" />
+    ) : (
+      <span className="ap-avatar" aria-hidden="true">{name.replace(/^@/, '').slice(0, 2).toUpperCase()}</span>
+    );
+  return (
+    <section className="ap-box ap-parties" aria-label="Les participants">
+      <div className="ap-parties__row">
+        {person(c.client.name, c.client.avatarUrl)}
+        <div>
+          <small>Client{isClient ? ' (vous)' : ''}</small>
+          <strong>{c.client.name}</strong>
+        </div>
+        {!isClient && <Link href={chat} className="ap-btn ap-btn--secondary ap-btn--sm">Contacter</Link>}
+      </div>
+      <div className="ap-parties__row">
+        {person(c.repairer.name, c.repairer.avatarUrl)}
+        <div>
+          <small>Réparateur{isClient ? '' : ' (vous)'}</small>
+          {isClient ? <Link href={`/reparateurs/${c.repairer.userId}`}><strong>{c.repairer.name}</strong></Link> : <strong>{c.repairer.name}</strong>}
+        </div>
+        {isClient && <Link href={chat} className="ap-btn ap-btn--secondary ap-btn--sm">Contacter</Link>}
+      </div>
+    </section>
   );
 }
