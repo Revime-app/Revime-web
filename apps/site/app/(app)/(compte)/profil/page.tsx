@@ -94,7 +94,12 @@ export default function ProfilPage() {
   const name = [me.firstName, me.lastName].filter(Boolean).join(' ') || me.username;
   const avatar = me.avatarUrl ?? me.image ?? null;
   const list = mine.data ?? [];
-  const inProgress = list.filter((d) => d.status === 'OPEN' || d.status === 'IN_PROGRESS').length;
+  // A demande stays IN_PROGRESS on the server after the client's validation: finished is read from
+  // its order (validated, or refunded), like « Mes réparations ».
+  const finished = (d: DemandeListItem) =>
+    d.status === 'DONE' || d.commande?.step === 'RELEASED' || d.commande?.status === 'REFUNDED';
+  const inProgress = list.filter((d) => (d.status === 'OPEN' || d.status === 'IN_PROGRESS') && !finished(d)).length;
+  const done = list.filter(finished).length;
   const checks = [
     me.emailVerified && 'E-mail vérifié',
     me.phoneVerified && 'Téléphone vérifié',
@@ -103,7 +108,7 @@ export default function ProfilPage() {
   ].filter(Boolean) as string[];
 
   return (
-    <div className="ap-page">
+    <div className="ap-page ap-profilepage">
       <h1 className="ap-sr">Profil</h1>
       <div className={pro ? 'v3 v3-flat v3-in v3-acc v3-promode' : 'v3 v3-flat v3-in v3-acc'}>
         <section className="pban" style={pro ? { background: '#25324f', borderRadius: 28 } : { borderRadius: 28 }}>
@@ -149,7 +154,7 @@ export default function ProfilPage() {
                   <span>En cours</span>
                 </div>
                 <div>
-                  <strong>{mine.data ? list.filter((d) => d.status === 'DONE').length : '–'}</strong>
+                  <strong>{mine.data ? done : '–'}</strong>
                   <span>Terminées</span>
                 </div>
               </div>

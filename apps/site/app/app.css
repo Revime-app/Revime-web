@@ -6979,3 +6979,9 @@ button.ap-back {
 /* The footer stays at the bottom of the screen on a short page (no white gap under it). */
 .ap { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 .ap > .ap-main { flex: 1 0 auto; width: 100%; box-sizing: border-box; }
+.ap-hidden { display: none !important; }
+
+/* Breathing room between the blocks of the profile and under the favourites switch. */
+.ap-profilepage > * + * { margin-top: 24px; }
+.ap-profilepage > .ap-sr + * { margin-top: 0; }
+.ap-favpage .ap-seg { margin-bottom: 20px; }

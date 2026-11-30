@@ -184,6 +184,9 @@ function Detail({ id }: { id: string }) {
   const offers = useApi<OfferDto[]>(me ? `/demandes/${id}/offers` : null);
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('prix');
   const [chosenId, setChosenId] = useState<string | null>(null);
+  // Offer chosen, not paid yet: the order knows which offer, so « Payer » goes straight back to it.
+  const pendingId = demande.data?.commande?.status === 'PENDING_PAYMENT' ? demande.data.commande.commandeId : null;
+  const pending = useApi<{ offerId: string; totalCents: number; repairerName: string }>(pendingId ? `/commandes/${pendingId}` : null);
 
   if (!me || demande.loading) return <Loader />;
   if (!demande.data) {
@@ -305,7 +308,17 @@ function Detail({ id }: { id: string }) {
             )}
           </div>
           {offers.loading && <Loader />}
-          {d.commande && (
+          {pendingId && pending.data && (
+            <Link href={`/mes-demandes/${d.id}/paiement?offre=${pending.data.offerId}`} className="ap-todo">
+              <div>
+                <p className="ap-todo__eb">Offre choisie · paiement en attente</p>
+                <strong>Payez l’offre de {pending.data.repairerName} pour lancer la réparation</strong>
+                <span>Votre argent reste bloqué par REVIME jusqu’à votre validation.</span>
+              </div>
+              <span className="ap-todo__btn">Payer {euroFmt(pending.data.totalCents)}</span>
+            </Link>
+          )}
+          {paidYet && d.commande && (
             <Link href={`/commandes/${d.commande.commandeId}`} className="ap-todo">
               <div>
                 <p className="ap-todo__eb">Réparation en cours</p>
@@ -325,13 +338,13 @@ function Detail({ id }: { id: string }) {
               </span>
             </div>
           )}
-          {live.length > 0 && (
+          {live.length > 0 && !pendingId && (
             <>
-              <div className="ap-only-wide">
+              <div className={live.length > 1 ? 'ap-only-wide' : 'ap-hidden'}>
                 <CompareTable offers={live} chosen={chosenId} onChoose={(o) => setChosenId(o.id)} />
                 {live.length > 1 && <p className="ap-hint">En vert, le meilleur de chaque ligne.</p>}
               </div>
-              <div className="ap-only-narrow">
+              <div className={live.length > 1 ? 'ap-only-narrow' : undefined}>
                 <OfferCards offers={live} chosen={chosenId} onChoose={(o) => setChosenId(o.id)} />
               </div>
             </>

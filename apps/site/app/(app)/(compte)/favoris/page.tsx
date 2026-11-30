@@ -19,7 +19,7 @@ export default function FavorisPage() {
   const cur = tab === 'reparateurs' ? reps : dems;
   const empty = cur.data && cur.data.length === 0;
   return (
-    <div className="ap-page">
+    <div className="ap-page ap-favpage">
       <PageTitle title="Mes favoris" sub="Réparateurs et annonces sauvegardés" />
       <div className="ap-seg" role="tablist" aria-label="Favoris">
         <button role="tab" aria-selected={tab === 'reparateurs'} onClick={() => setTab('reparateurs')}>
