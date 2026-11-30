@@ -15,6 +15,7 @@ import { useRequireSession, useSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { Loader, PageTitle } from '../../../../components/app/ui';
 import { AvatarEditor, BannerEditor } from '../../../../components/app/PhotoUpload';
+import { AddressInput } from '../../../../components/app/AddressInput';
 
 /**
  * « Mon profil public », the app's `profil-public` screens on one page: the name and the
@@ -75,14 +76,25 @@ function Identity({ me }: { me: MeResponse }) {
 
 function Area({ me }: { me: MeResponse }) {
   const [postalCode, setPc] = useState(me.repairer?.postalCode ?? '');
+  const [q, setQ] = useState(me.repairer?.postalCode ?? '');
   const [radius, setRadius] = useState<number>(me.repairer?.serviceRadiusKm ?? 10);
   const s = useSave();
   return (
     <form id="zone" className="ap-box ap-form" onSubmit={(e) => { e.preventDefault(); void s.save(() => api.patch('/users/me/repairer', { postalCode: postalCode.trim(), serviceRadiusKm: radius })); }}>
       <h2>Zone d’intervention</h2>
       <label className="ap-field">
-        <span>Code postal de l’atelier ou de votre domicile</span>
-        <input inputMode="numeric" maxLength={5} value={postalCode} onChange={(e) => setPc(e.target.value.replace(/\D/g, ''))} />
+        <span>Ville ou code postal de l’atelier ou de votre domicile</span>
+        <AddressInput
+          kind="municipality"
+          value={q}
+          placeholder="ex. 75020 ou Paris 20e"
+          onChange={(v) => {
+            setQ(v);
+            const pc = v.match(/\b\d{5}\b/);
+            setPc(pc ? pc[0] : '');
+          }}
+          onPick={(r) => { setQ(`${r.postcode} ${r.city}`); setPc(r.postcode); }}
+        />
       </label>
       <label className="ap-field">
         <span>Je me déplace jusqu’à <strong>{radius} km</strong></span>

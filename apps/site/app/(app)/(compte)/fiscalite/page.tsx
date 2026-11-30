@@ -7,6 +7,7 @@ import { api, errorMessage } from '../../../../lib/client/api';
 import { useRequireSession, useSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { Loader, PageTitle } from '../../../../components/app/ui';
+import { AddressInput } from '../../../../components/app/AddressInput';
 
 /** The app's « Informations fiscales » (fiscalite.tsx), DAC7: same fields, same schema, same endpoint. */
 export default function FiscalitePage() {
@@ -113,7 +114,7 @@ export default function FiscalitePage() {
         <h2 className="ap-eyebrow-h">Adresse de résidence fiscale</h2>
         <label className="ap-field">
           <span>Adresse (numéro et voie)</span>
-          <input value={addressLine} onChange={(e) => setAddressLine(e.target.value)} placeholder="Ex : 12 rue de la Paix" autoComplete="address-line1" />
+          <AddressInput value={addressLine} onChange={setAddressLine} onPick={(s) => { setAddressLine(s.name); setPostalCode(s.postcode); setCity(s.city); }} placeholder="Ex : 12 rue de la Paix" />
         </label>
         <label className="ap-field">
           <span>Code postal</span>

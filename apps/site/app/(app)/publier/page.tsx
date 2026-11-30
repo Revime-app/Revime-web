@@ -25,6 +25,7 @@ import { IconCamera, IconClose, IconPin, IconShieldCheck } from '../../../compon
 import { Loader } from '../../../components/app/ui';
 import { Huge } from '../../../components/app/huge';
 import './publier.css';
+import { AddressInput } from '../../../components/app/AddressInput';
 
 const STEPS = ['L’objet', 'La panne', 'Le mode et le lieu', 'Vérifier et publier'];
 
@@ -520,7 +521,7 @@ function PublishForm() {
               </label>
               <label className="ap-field">
                 <span>Ville</span>
-                <input autoComplete="address-level2" value={city} disabled={locked} onChange={(e) => setCity(e.target.value)} placeholder="ex. Lyon" maxLength={120} />
+                <AddressInput kind="municipality" value={city} disabled={locked} onChange={setCity} onPick={(s) => { setCity(s.city); setPostalCode(s.postcode); }} placeholder="ex. Lyon" maxLength={120} />
               </label>
             </div>
             {show('place') && <p className="ap-error">{show('place')}</p>}

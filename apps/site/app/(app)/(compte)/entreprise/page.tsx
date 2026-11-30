@@ -16,6 +16,7 @@ import { api, errorMessage } from '../../../../lib/client/api';
 import { useRequireSession, useSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
 import { Loader, PageTitle } from '../../../../components/app/ui';
+import { AddressInput } from '../../../../components/app/AddressInput';
 
 /**
  * The app's « Mon entreprise » (entreprise.tsx): identity first, then the company (SIREN/SIRET looked
@@ -247,7 +248,7 @@ export default function EntreprisePage() {
           </label>
           <label className="ap-field">
             <span>Adresse de l&apos;établissement</span>
-            <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="12 rue de la Paix, 75002 Paris" />
+            <AddressInput value={address} onChange={setAddress} onPick={(s) => setAddress(s.label)} placeholder="12 rue de la Paix, 75002 Paris" />
           </label>
           <label className="ap-field">
             <span>Nom du dirigeant</span>

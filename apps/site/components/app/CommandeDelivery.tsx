@@ -13,6 +13,7 @@ import {
 } from '@revime/shared';
 import { api, ApiError, errorMessage } from '../../lib/client/api';
 import { useApi } from '../../lib/client/use-api';
+import { AddressInput } from './AddressInput';
 
 /**
  * The delivery part of the app's commande screen (apps/mobile/src/components/commande/*, never changed):
@@ -147,7 +148,16 @@ function ShippingAddress({ c, quoting, onSaved }: { c: CommandeDto; quoting: boo
       <h2>Adresse d&apos;expédition</h2>
       <p className="ap-muted">Pour recevoir votre étiquette prépayée, indiquez l&apos;adresse d&apos;expédition.</p>
       <div className="ap-shipaddr__grid">
-        {field('line1', 'Adresse', line1, setLine1, { autoComplete: 'address-line1' })}
+        <label className="ap-field">
+          <span>Adresse</span>
+          <AddressInput
+            value={line1}
+            onChange={setLine1}
+            onPick={(s) => { setLine1(s.name); setPostalCode(s.postcode); setCity(s.city); }}
+            aria-invalid={fields.line1 ? true : undefined}
+          />
+          {fields.line1 && <em className="ap-field__error">{fields.line1}</em>}
+        </label>
         {field('line2', 'Complément (optionnel)', line2, setLine2, { autoComplete: 'address-line2' })}
         {field('postalCode', 'Code postal', postalCode, setPostalCode, { inputMode: 'numeric', autoComplete: 'postal-code' })}
         {field('city', 'Ville', city, setCity, { autoComplete: 'address-level2' })}
