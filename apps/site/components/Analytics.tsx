@@ -9,5 +9,7 @@ export function Analytics() {
   const websiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
   if (!websiteId) return null;
   const src = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL ?? 'https://cloud.umami.is/script.js';
-  return <Script src={src} data-website-id={websiteId} strategy="afterInteractive" />;
+  // Only the real site counts: visits on the pré-production or a preview are ignored by Umami.
+  const domains = process.env.NEXT_PUBLIC_UMAMI_DOMAINS ?? 'revime.fr,www.revime.fr';
+  return <Script src={src} data-website-id={websiteId} data-domains={domains} strategy="afterInteractive" />;
 }
