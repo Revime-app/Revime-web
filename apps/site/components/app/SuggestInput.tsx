@@ -24,7 +24,7 @@ export function SuggestInput({ value, options, onChange, onPick, ...rest }: Prop
     const q = norm(value.trim());
     const hits = q ? options.filter((o) => norm(o).includes(q)) : options;
     // Starts-with first, then the rest in the catalogue's order.
-    return [...hits.filter((o) => norm(o).startsWith(q)), ...hits.filter((o) => !norm(o).startsWith(q))].slice(0, 12);
+    return [...hits.filter((o) => norm(o).startsWith(q)), ...hits.filter((o) => !norm(o).startsWith(q))].slice(0, 60);
   }, [value, options]);
   const exact = items.length === 1 && norm(items[0]) === norm(value.trim());
   const shown = open && items.length > 0 && !exact;
