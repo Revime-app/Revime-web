@@ -197,7 +197,7 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section style={{ paddingTop: 28 }}>
+      <section style={{ paddingTop: 32 }}>
         <div className="kpis4 v3-stagger">
           <Link href="/mes-missions" className="card lift" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="muted" style={{ fontSize: 13 }}>Réparations en cours</span>
@@ -225,7 +225,8 @@ export default function DashboardPage() {
       </section>
 
       {ordered.length > 0 && (
-        <section style={{ paddingTop: 40 }}>
+        <section style={{ paddingTop: 32 }}>
+          <div className="panel">
           <div className="head">
             <div>
               <h2 style={{ fontSize: 28 }}>Mes réparations en cours</h2>
@@ -236,10 +237,12 @@ export default function DashboardPage() {
           <div className="rqs r3 v3-stagger">
             {ordered.map((c) => <MissionCard key={c.id} c={c} />)}
           </div>
+          </div>
         </section>
       )}
 
-      <section style={{ paddingTop: 40 }}>
+      <section style={{ paddingTop: 32 }}>
+        <div className="panel">
         <div className="head">
           <div>
             <h2 style={{ fontSize: 28 }}>Nouvelles demandes près de vous</h2>
@@ -254,10 +257,11 @@ export default function DashboardPage() {
         <div className="feedl v3-stagger">
           {news.map((f) => <FeedRow key={f.id} f={f} />)}
         </div>
+        </div>
       </section>
 
-      <div className="ap-dash__grid" style={{ paddingTop: 40, paddingBottom: 24 }}>
-        <section aria-labelledby="h-act">
+      <div className="ap-dash__grid" style={{ paddingTop: 32, paddingBottom: 40 }}>
+        <section aria-labelledby="h-act" className="panel">
           <h2 id="h-act" className="ap-dash__h">Activité récente</h2>
           {dash.data && dash.data.activity.length === 0 && <p className="ap-muted">Votre activité apparaîtra ici après votre première mission.</p>}
           <ol className="ap-activity">

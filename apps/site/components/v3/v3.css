@@ -902,3 +902,5 @@
 .v3-in .panel .head p{font-size:15px;margin-top:6px}
 .v3-in .panel .card{background:#fff}
 @media (max-width:720px){.v3-in .panel{padding:16px;border-radius:20px}}
+.v3-in .panel .ap-dash__h{margin:0 0 16px;font-size:24px}
+.v3-in .panel .ap-activity{margin:0}
