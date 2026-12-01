@@ -159,7 +159,7 @@ export function SignedInHome() {
 
   const main = yours[0];
   const side = yours.slice(1, 3);
-  const mainOffers = main ? (offers.data ?? []).filter((o) => o.demandeId === main.id).slice(0, 3) : [];
+  const mainOffers = main && main.commande?.status !== 'PENDING_PAYMENT' ? (offers.data ?? []).filter((o) => o.demandeId === main.id).slice(0, 3) : [];
 
   return (
     <div className="v3 v3-in">
@@ -178,7 +178,9 @@ export function SignedInHome() {
             <div className="todo-main rise d1">
               <span className="lbl"><Huge name="Notification03" size={16} />À faire en premier</span>
               <h2>
-                {main.status === 'OPEN' && main.offerCount > 0
+                {main.commande?.status === 'PENDING_PAYMENT'
+                  ? `Payez l’offre choisie pour « ${main.title} »`
+                  : main.status === 'OPEN' && main.offerCount > 0
                   ? `${main.offerCount} réparateur${main.offerCount > 1 ? 's ont' : ' a'} répondu pour « ${main.title} »`
                   : `« ${main.title} »`}
               </h2>
@@ -201,7 +203,7 @@ export function SignedInHome() {
                 </div>
               )}
               <Link href={`/mes-demandes/${main.id}`} className="btn btn-white" style={{ alignSelf: 'flex-start', position: 'relative', zIndex: 1 }}>
-                {main.status === 'OPEN' && main.offerCount > 0 ? `Comparer ${main.offerCount > 1 ? `les ${main.offerCount} offres` : 'l’offre'}` : 'Ouvrir la demande'}
+                {main.commande?.status === 'PENDING_PAYMENT' ? 'Payer l’offre choisie' : main.status === 'OPEN' && main.offerCount > 0 ? `Comparer ${main.offerCount > 1 ? `les ${main.offerCount} offres` : 'l’offre'}` : 'Ouvrir la demande'}
                 <Huge name="ArrowRight01" size={20} />
               </Link>
             </div>
@@ -255,7 +257,8 @@ export function SignedInHome() {
       </section>
 
       {active.length > 0 && (
-        <section className="in" style={{ paddingTop: 44 }}>
+        <section className="in" style={{ paddingTop: 32 }}>
+          <div className="panel">
           <div className="head">
             <div>
               <h2 style={{ fontSize: 28 }}>Mes demandes en cours</h2>
@@ -266,10 +269,11 @@ export function SignedInHome() {
           <div className="rqs v3-stagger">
             {active.slice(0, 4).map((d) => <ReqCard key={d.id} d={d} />)}
           </div>
+          </div>
         </section>
       )}
 
-      <section className="in" style={{ paddingTop: 40 }}>
+      <section className="in" style={{ paddingTop: 32 }}>
         <div className="card quick">
           <div>
             <h2 style={{ fontSize: 24, marginBottom: 14 }}>Une autre panne ?</h2>
@@ -280,7 +284,8 @@ export function SignedInHome() {
       </section>
 
       {(favs.data?.length ?? 0) > 0 && (
-        <section className="in" style={{ paddingTop: 44 }}>
+        <section className="in" style={{ paddingTop: 32 }}>
+          <div className="panel">
           <div className="head">
             <div>
               <h2 style={{ fontSize: 28 }}>Vos réparateurs</h2>
@@ -291,11 +296,13 @@ export function SignedInHome() {
           <div className="mine v3-stagger">
             {favs.data!.slice(0, 3).map((r) => <RepairerMini key={r.userId} r={r} cta="Redemander un devis" />)}
           </div>
+          </div>
         </section>
       )}
 
       {(near.data?.length ?? 0) > 0 && (
-        <section className="in sec">
+        <section className="in" style={{ paddingTop: 32, paddingBottom: 56 }}>
+          <div className="panel">
           <div className="head">
             <div>
               <h2 style={{ fontSize: 28 }}>Des réparateurs bien notés</h2>
@@ -305,6 +312,7 @@ export function SignedInHome() {
           </div>
           <div className="mine v3-stagger">
             {near.data!.slice(0, 3).map((r) => <RepairerMini key={r.userId} r={r} cta="Demander un devis" />)}
+          </div>
           </div>
         </section>
       )}
@@ -361,7 +369,8 @@ function NewAccountHome({ first, near }: { first: string | undefined; near: Dire
         </div>
       </section>
       {near.length > 0 && (
-        <section className="in sec">
+        <section className="in" style={{ paddingTop: 32, paddingBottom: 56 }}>
+          <div className="panel">
           <div className="head">
             <div>
               <h2 style={{ fontSize: 28 }}>Des réparateurs bien notés</h2>
@@ -371,6 +380,7 @@ function NewAccountHome({ first, near }: { first: string | undefined; near: Dire
           </div>
           <div className="mine v3-stagger">
             {near.slice(0, 3).map((r) => <RepairerMini key={r.userId} r={r} cta="Demander un devis" />)}
+          </div>
           </div>
         </section>
       )}

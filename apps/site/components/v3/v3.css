@@ -894,3 +894,11 @@
   .v3-help .help-topics{grid-template-columns:1fr 1fr;gap:10px}
   .v3-help .help-topic{padding:14px}
 }
+
+/* Signed-in home: each section in its own frame so the page reads in blocks. */
+.v3-in .panel{background:#f6f7f9;border:1px solid #eceef2;border-radius:24px;padding:28px}
+.v3-in .panel .head{margin-bottom:20px}
+.v3-in .panel .head h2{font-size:24px!important}
+.v3-in .panel .head p{font-size:15px;margin-top:6px}
+.v3-in .panel .card{background:#fff}
+@media (max-width:720px){.v3-in .panel{padding:16px;border-radius:20px}}
