@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from '../lib/site';
 import { Analytics } from '../components/Analytics';
+import { CookieBanner } from '../components/consent/CookieBanner';
 import './globals.css';
 
 /** The charte graphique's one typeface. */
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Analytics />
+        <CookieBanner />
       </body>
     </html>
   );

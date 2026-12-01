@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { PUBLIC_DOCUMENTS, SUPPORT_EMAIL } from '../../lib/documents';
+import { ManageCookiesLink } from '../consent/CookieBanner';
 
 /**
  * Compact, like the marketplaces it is modelled on (Leboncoin, Murfy): three short columns of
@@ -66,6 +67,7 @@ export function SiteFooter() {
             </Link>
           ))}
           <Link href="/suppression-compte">Supprimer votre compte</Link>
+          <ManageCookiesLink />
         </nav>
       </div>
     </footer>

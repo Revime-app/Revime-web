@@ -74,6 +74,7 @@ describe('sitemap.xml', () => {
       ...['/comment-ca-marche', '/comment-ca-marche/reparateur', '/protection-revime', '/reparation', '/devenir-reparateur', '/qui-sommes-nous', '/aide', '/reparateurs', '/demandes'].map((p) => `${SITE_URL}${p}`),
       ...PUBLIC_DOCUMENTS.map((d) => `${SITE_URL}/${d.slug}`),
       `${SITE_URL}/suppression-compte`,
+      `${SITE_URL}/cookies`,
       `${SITE_URL}/guides`,
       ...GUIDES.map((g) => `${SITE_URL}/guides/${g.slug}`),
     ]);

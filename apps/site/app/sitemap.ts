@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...['/comment-ca-marche', '/comment-ca-marche/reparateur', '/protection-revime', '/reparation', '/devenir-reparateur', '/qui-sommes-nous', '/aide', '/reparateurs', '/demandes'].map((p) => ({ url: absoluteUrl(p) })),
     ...PUBLIC_DOCUMENTS.map((d) => ({ url: absoluteUrl(`/${d.slug}`) })),
     { url: absoluteUrl('/suppression-compte') },
+    { url: absoluteUrl('/cookies') },
     { url: absoluteUrl('/guides') },
     ...GUIDES.map((g) => ({ url: absoluteUrl(`/guides/${g.slug}`) })),
     ...objects.map((slug) => ({ url: absoluteUrl(`/reparation/${slug}`) })),

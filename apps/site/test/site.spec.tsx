@@ -165,7 +165,7 @@ describe('what the site does not serve', () => {
     );
     expect(entries).not.toContain('admin');
     expect(readdirSync(join(__dirname, '../app/(public)')).sort()).toEqual(
-      ['[slug]', 'layout.tsx', 'suppression-compte'].sort(),
+      ['[slug]', 'cookies', 'layout.tsx', 'suppression-compte'].sort(),
     );
     expect(readdirSync(join(__dirname, '../app/(app)')).sort()).toEqual(
       ['(compte)', 'HomeIslands.tsx', 'aide', 'comment-ca-marche', 'demandes', 'devenir-reparateur', 'guides', 'identite', 'layout.tsx', 'loading.tsx', 'messages', 'mode-reparateur', 'page.tsx', 'protection-revime', 'publier', 'qui-sommes-nous', 'reparateurs', 'reparation', 'verification'].sort(),
