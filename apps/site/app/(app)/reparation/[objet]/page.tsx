@@ -62,7 +62,7 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
   const intro =
     n > 0
       ? `Sur REVIME, ${n} réparateur${n > 1 ? 's' : ''} vérifié${n > 1 ? 's' : ''} peu${n > 1 ? 'vent' : 't'} réparer votre ${seo.object}${demandes.length ? `, et ${demandes.length} demande${demandes.length > 1 ? 's' : ''} attend${demandes.length > 1 ? 'ent' : ''} des offres en ce moment` : ''}. Décrivez la panne gratuitement, comparez les offres chiffrées, et payez en ligne : le réparateur n’est payé que quand vous validez la réparation.`
-      : `Décrivez la panne de votre ${seo.object} gratuitement : les réparateurs vérifiés de votre zone vous envoient des offres chiffrées. Vous payez en ligne, et le réparateur n’est payé que quand vous validez la réparation.`;
+      : `${demandes.length ? `${demandes.length} demande${demandes.length > 1 ? 's' : ''} attend${demandes.length > 1 ? 'ent' : ''} des offres en ce moment sur REVIME. ` : ''}Décrivez la panne de votre ${seo.object} gratuitement : les réparateurs vérifiés de votre zone vous envoient des offres chiffrées. Vous payez en ligne, et le réparateur n’est payé que quand vous validez la réparation.`;
 
   const faq: [string, string][] = [
     [

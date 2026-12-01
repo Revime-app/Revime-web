@@ -44,9 +44,10 @@ export function buildMetadata({ title, description, path, noindex, image, absolu
       url: canonical,
       title,
       description: desc,
-      ...(image ? { images: [{ url: image }] } : {}),
+      // A page's own openGraph replaces the parent's, file-based card included: always name one.
+      images: [image ? { url: image } : { url: '/opengraph-image', width: 1200, height: 630, alt: SITE_NAME }],
     },
-    twitter: { card: 'summary_large_image', title, description: desc },
+    twitter: { card: 'summary_large_image', title, description: desc, images: [image ?? '/opengraph-image'] },
   };
 }
 

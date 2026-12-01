@@ -155,6 +155,7 @@ describe('what the site does not serve', () => {
         'globals.css',
         'layout.tsx',
         'not-found.tsx',
+        'opengraph-image.tsx',
         'robots.ts',
         'sitemap.ts',
       ].sort(),
