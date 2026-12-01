@@ -469,7 +469,7 @@
 .v3-in .rq-top{display:flex;gap:12px;align-items:flex-start}
 .v3-in .th{flex:none;width:56px;height:56px;border-radius:14px;background-size:cover;background-position:center}
 .v3-in .stp{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.v3-in .stp span{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#9aa0ab}
+.v3-in .stp span{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#6b7280}
 .v3-in .stp i{height:5px;border-radius:5px;background:#e6e7eb}
 .v3-in .stp .d{color:#25324f}
 .v3-in .stp .d i{background:#25324f}
@@ -670,7 +670,7 @@
 .v3-acc .prom .btn{margin-left:0}
 .v3-acc .mlist{display:flex;flex-direction:column;padding:6px 16px;margin-top:16px}
 .v3-acc .mlist a{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #f1f2f4;color:#010524;text-decoration:none;font-weight:600}
-.v3-acc .mlist a span.r{margin-left:auto;color:#9aa0ab}
+.v3-acc .mlist a span.r{margin-left:auto;color:#6b7280}
 .v3-acc .hide-m{display:none!important}}
 .v3-acc .pban{position:relative;overflow:hidden;background:#f61b39;color:#fff;border-radius:0 0 32px 32px;padding:34px 0 30px}
 .v3-acc .pban::after{content:'';position:absolute;right:-120px;top:-140px;width:520px;height:480px;border-radius:46% 54% 58% 42%/52% 44% 56% 48%;background:rgba(255,255,255,.08)}
@@ -820,7 +820,7 @@
 .v3-promode .fdr .bud{text-align:right;font-size:13px;color:#4b5161}
 .v3-promode .fdr .bud strong{display:block;font-size:17px;color:#010524}
 .v3-promode .stp4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.v3-promode .stp4 span{display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:600;color:#9aa0ab;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-promode .stp4 span{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v3-promode .stp4 i{height:5px;border-radius:5px;background:#e6e7eb}
 .v3-promode .stp4 .d{color:#25324f}
 .v3-promode .stp4 .d i{background:#25324f}

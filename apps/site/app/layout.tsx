@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   description: DEFAULT_DESCRIPTION,
   applicationName: SITE_NAME,
-  icons: { icon: '/brand/revime-emblem.png', apple: '/brand/revime-emblem.png' },
   formatDetection: { telephone: false },
   ...(process.env.NEXT_PUBLIC_PREPROD === '1' ? { robots: { index: false, follow: false } } : {}),
 };
