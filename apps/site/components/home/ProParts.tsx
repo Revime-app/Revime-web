@@ -5,6 +5,7 @@ import { STEP_LABEL, isRepairerTurn, nextStepFor, repairStatus, type CommandeLis
 import { Huge } from '../app/huge';
 import { CategoryIcon, iconForLabel } from '../app/categories';
 import { ago, euroFmt } from '../app/ui';
+import { safeHref, cssUrl } from '../../lib/safe-url';
 
 /** The réparateur's four stages (REPAIRER_STAGES in @revime/shared), shortened for the ladder. */
 const STAGES = ['Payé', 'En cours', 'Terminée', 'Versé'];
@@ -93,7 +94,7 @@ export function FeedRow({ f }: { f: FeedItem }) {
   return (
     <article className="fdr card lift">
       {f.photoUrl ? (
-        <span className="th" style={{ backgroundImage: `url('${f.photoUrl}')` }} />
+        <span className="th" style={{ backgroundImage: cssUrl(f.photoUrl) }} />
       ) : (
         <span className="th v3-thicon"><CategoryIcon path={iconForLabel(f.categoryLabelFr)} size={26} /></span>
       )}

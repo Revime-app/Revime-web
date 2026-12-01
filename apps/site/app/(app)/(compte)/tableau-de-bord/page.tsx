@@ -24,6 +24,7 @@ import { IconShieldCheck } from '../../../../components/app/icons';
 import { Huge } from '../../../../components/app/huge';
 import { FeedRow, MissionCard, isLiveMission, myTurn } from '../../../../components/home/ProParts';
 import { Loader, ago, euroFmt } from '../../../../components/app/ui';
+import { safeHref } from '../../../../lib/safe-url';
 
 /**
  * The app's « Tableau de bord » (apps/mobile/app/tableau-de-bord.tsx): what is to do today, then
@@ -67,7 +68,7 @@ function Payouts() {
     setError(null);
     try {
       const r = await api.post<ConnectOnboardingResponse>('/connect/onboarding?surface=web', {});
-      window.location.assign(r.url);
+      window.location.assign(safeHref(r.url) ?? "/profil");
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);

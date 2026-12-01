@@ -23,7 +23,27 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Refuses a path that could leave the endpoint it was built for. Ids come from the URL
+ * (`?c=`, `?modifier=`, `?reparateur=`), so a crafted link such as `?modifier=../../users/me`
+ * would otherwise send the demande form's PATCH to another endpoint with the visitor's cookie.
+ */
+export function isSafeApiPath(path: string): boolean {
+  if (!path.startsWith('/') || path.startsWith('//')) return false;
+  const route = path.split(/[?#]/)[0];
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(route);
+  } catch {
+    return false;
+  }
+  if (/[\\\u0000-\u001f]/.test(decoded)) return false;
+  if (/%(2f|5c|2e|3f|23)/i.test(route)) return false;
+  return !decoded.split('/').some((seg) => seg === '..' || seg === '.');
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  if (!isSafeApiPath(path)) throw new ApiError('INVALID_PATH', 'Lien invalide.', 400);
   if (DEMO) {
     const method = init?.method ?? 'GET';
     if (method === 'GET') return demoGet<T>(path);

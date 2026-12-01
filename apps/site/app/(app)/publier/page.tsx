@@ -105,6 +105,7 @@ function PublishForm() {
   const [postalCode, setPostalCode] = useState('');
   const [city, setCity] = useState('');
   const [sending, setSending] = useState(false);
+  const inFlight = useRef(false);
   const [askLogin, setAskLogin] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
@@ -183,6 +184,8 @@ function PublishForm() {
   }
 
   async function publish() {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setSending(true);
     setError(null);
     try {
@@ -227,6 +230,7 @@ function PublishForm() {
     } catch (e) {
       setError(e instanceof Error && e.message === 'upload' ? 'Une photo n’a pas pu être envoyée. Retirez-la et réessayez.' : errorMessage(e));
       setSending(false);
+      inFlight.current = false;
     }
   }
 

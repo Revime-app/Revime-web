@@ -14,6 +14,7 @@ import {
 import { api, errorMessage } from './api';
 import { useSession } from './session';
 import { useApi } from './use-api';
+import { safeHref } from '../safe-url';
 
 /**
  * The app's useRepairerJourney (apps/mobile/src/lib/use-repairer-journey.ts): the same three reads and
@@ -81,7 +82,7 @@ export function useIdentityStart() {
     setError(null);
     try {
       const s = await api.post<IdentitySessionResponse>('/identity/session?surface=web', { variant });
-      window.location.assign(s.url);
+      window.location.assign(safeHref(s.url) ?? "/profil");
     } catch (e) {
       setError(errorMessage(e));
       setLoading(false);
@@ -99,7 +100,7 @@ export function useConnectStart() {
     setError(null);
     try {
       const r = await api.post<{ url: string }>('/connect/onboarding?surface=web', {});
-      window.location.assign(r.url);
+      window.location.assign(safeHref(r.url) ?? "/profil");
     } catch (e) {
       setError(errorMessage(e));
       setLoading(false);

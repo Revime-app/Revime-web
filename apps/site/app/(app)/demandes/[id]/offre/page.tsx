@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { use, useState } from 'react';
+import { use, useRef, useState } from 'react';
 import {
   DELAY_OPTIONS,
   PARTS_OPTIONS,
@@ -61,6 +61,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [sent, setSent] = useState(false);
 
   if (!me || demande.loading) return <Loader />;
@@ -103,6 +104,8 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!priceOk) return setFields({ priceCents: 'Indiquez votre prix.' });
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setFields({});
     setError(null);
@@ -125,6 +128,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
       else setError(errorMessage(err));
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   }
 

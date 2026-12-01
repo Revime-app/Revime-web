@@ -19,6 +19,7 @@ import { api, ApiError, errorMessage } from '../../../lib/client/api';
 import { useRequireSession, useSession } from '../../../lib/client/session';
 import { IconArrowLeft, IconCamera, IconMessage, IconShieldCheck } from '../../../components/app/icons';
 import { Loader, euroFmt, initials } from '../../../components/app/ui';
+import { safeHref, cssUrl } from '../../../lib/safe-url';
 
 /**
  * Messages, as in the app's « Messages » tab and conversation screen (apps/mobile, never changed).
@@ -122,13 +123,13 @@ function Bubble({ m }: { m: MessageDto }) {
     <div className={m.mine ? 'ap-msg ap-msg--mine' : m.kind === 'SUPPORT' ? 'ap-msg ap-msg--support' : 'ap-msg'}>
       {m.kind === 'SUPPORT' && <small>Équipe REVIME</small>}
       {m.photoUrl && (
-        <a href={m.photoUrl} target="_blank" rel="noreferrer">
+        <a href={safeHref(m.photoUrl)} target="_blank" rel="noreferrer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={m.photoUrl} alt="Photo envoyée" />
         </a>
       )}
       {m.document && (
-        <a className="ap-msg__doc" href={m.document.url} target="_blank" rel="noreferrer">
+        <a className="ap-msg__doc" href={safeHref(m.document.url)} target="_blank" rel="noreferrer">
           📄 {m.document.name}
         </a>
       )}
@@ -143,6 +144,7 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [menu, setMenu] = useState<'closed' | 'open' | 'report'>('closed');
   const [notice, setNotice] = useState<string | null>(null);
@@ -199,7 +201,8 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
 
   async function send(e: React.FormEvent) {
     e.preventDefault();
-    if (!canSend) return;
+    if (!canSend || inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -226,6 +229,7 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
       setError(err instanceof Error && !('code' in err) ? err.message : errorMessage(err));
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   }
 

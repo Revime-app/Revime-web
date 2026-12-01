@@ -14,6 +14,7 @@ import {
 import { api, ApiError, errorMessage } from '../../lib/client/api';
 import { useApi } from '../../lib/client/use-api';
 import { AddressInput } from './AddressInput';
+import { safeHref, cssUrl } from '../../lib/safe-url';
 
 /**
  * The delivery part of the app's commande screen (apps/mobile/src/components/commande/*, never changed):
@@ -203,8 +204,11 @@ function Label({ c, role, quoting }: { c: CommandeDto; role: CommandeRole; quoti
     setError(null);
     // Open the tab now (a browser blocks a window opened after an await), then point it at the label.
     const tab = window.open('', '_blank');
+    if (tab) tab.opener = null;
     try {
-      const { url } = await api.get<{ url: string }>(`/commandes/${c.id}/label?leg=${myLeg}`);
+      const { url: raw } = await api.get<{ url: string }>(`/commandes/${c.id}/label?leg=${myLeg}`);
+      const url = safeHref(raw);
+      if (!url) throw new Error('label');
       if (tab) tab.location.href = url;
       else window.location.assign(url);
     } catch (e) {
@@ -283,7 +287,7 @@ function Tracking({ c }: { c: CommandeDto }) {
             <strong>{ship.events[0]!.label}</strong>
           </p>
           {ship.trackingUrl && (
-            <a href={ship.trackingUrl} target="_blank" rel="noreferrer" className="ap-link">
+            <a href={safeHref(ship.trackingUrl)} target="_blank" rel="noreferrer" className="ap-link">
               Suivre le colis
             </a>
           )}

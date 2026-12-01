@@ -9,6 +9,7 @@ import { useSession } from '../../../lib/client/session';
 import { FilterBar, SearchTabs, useBrowseFilters } from '../../../components/app/Browse';
 import { Loader, initials } from '../../../components/app/ui';
 import { Crumb, EndCta, Ic, StarsRow } from '../../../components/v3/ui';
+import { safeHref, cssUrl } from '../../../lib/safe-url';
 
 const SORTS = [
   { value: 'note', label: 'Les mieux notés' },
@@ -24,7 +25,7 @@ function RepCard({ r, i }: { r: DirectoryCardDto; i: number }) {
   return (
     <article className="rc card lift">
       <div className="rc-ph zoom">
-        <div className="ph" style={{ backgroundImage: `url('${cover}')` }} />
+        <div className="ph" style={{ backgroundImage: cssUrl(cover) }} />
         {r.distanceKm !== null && (
           <span className="pill pill-white rc-dispo">
             <Ic n="Location01" s={13} />

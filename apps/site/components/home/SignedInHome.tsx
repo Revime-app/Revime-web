@@ -16,6 +16,7 @@ import { nextCta, nextStep, shortStatus } from '../../lib/client/next-step';
 import { Huge } from '../app/huge';
 import { CategoryIcon, iconForLabel } from '../app/categories';
 import { Loader, MACRO_STEPS, demandeStatus, euroFmt, initials, macroStep } from '../app/ui';
+import { safeHref, cssUrl } from '../../lib/safe-url';
 
 /** Same tiles as the visitor home and the app's publish form. */
 export const QUICK_TILES: { label: string; icon: string; slug?: string }[] = [
@@ -68,7 +69,7 @@ export function Stepper({ d }: { d: DemandeListItem }) {
 
 export function Thumb({ d, size = 56 }: { d: Pick<DemandeListItem, 'photoUrl' | 'categoryLabelFr'>; size?: number }) {
   return d.photoUrl ? (
-    <span className="th" style={{ width: size, height: size, backgroundImage: `url('${d.photoUrl}')` }} />
+    <span className="th" style={{ width: size, height: size, backgroundImage: cssUrl(d.photoUrl) }} />
   ) : (
     <span className="th v3-thicon" style={{ width: size, height: size }}>
       <CategoryIcon path={iconForLabel(d.categoryLabelFr)} size={Math.round(size * 0.45)} />
@@ -114,7 +115,7 @@ function RepairerMini({ r, cta }: { r: DirectoryCardDto; cta: string }) {
     <article className="card lift">
       <div className="row" style={{ gap: 12, flexWrap: 'nowrap' }}>
         {r.avatarUrl ? (
-          <span className="av" style={{ width: 52, height: 52, backgroundImage: `url('${r.avatarUrl}')` }} />
+          <span className="av" style={{ width: 52, height: 52, backgroundImage: cssUrl(r.avatarUrl) }} />
         ) : (
           <span className="av v3-avini" style={{ width: 52, height: 52 }}>{initials(r.displayName)}</span>
         )}
@@ -231,7 +232,7 @@ export function SignedInHome() {
             {unread.slice(0, side.length >= 2 ? 0 : 2 - side.length).map((c) => (
               <div key={c.id} className="todo-s card">
                 {c.avatarUrl ? (
-                  <span className="av" style={{ width: 44, height: 44, backgroundImage: `url('${c.avatarUrl}')` }} />
+                  <span className="av" style={{ width: 44, height: 44, backgroundImage: cssUrl(c.avatarUrl) }} />
                 ) : (
                   <span className="av v3-avini" style={{ width: 44, height: 44 }}>{initials(c.counterpartName)}</span>
                 )}

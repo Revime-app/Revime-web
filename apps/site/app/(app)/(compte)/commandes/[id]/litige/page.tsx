@@ -7,6 +7,7 @@ import { useRequireSession } from '../../../../../../lib/client/session';
 import { useApi } from '../../../../../../lib/client/use-api';
 import { Loader, PageTitle } from '../../../../../../components/app/ui';
 import { signDisputeFile } from '../../../../../../lib/client/dispute';
+import { safeHref, cssUrl } from '../../../../../../lib/safe-url';
 
 /** The app's open dispute (commande/[id]/litige/ouvert.tsx): the thread with REVIME, and a reply box. */
 const fmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -65,7 +66,7 @@ export default function LitigePage({ params }: { params: Promise<{ id: string }>
               <img src={m.photoUrl} alt="Pièce jointe" />
             )}
             {m.document && (
-              <a href={m.document.url} target="_blank" rel="noreferrer">
+              <a href={safeHref(m.document.url)} target="_blank" rel="noreferrer">
                 {m.document.name ?? 'Document'}
               </a>
             )}
