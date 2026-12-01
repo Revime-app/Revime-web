@@ -1,0 +1,17 @@
+.v3-guide .g-hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;align-items:center;padding-top:28px}
+.v3-guide .g-art{width:100%;max-width:420px;justify-self:end;background:#f7f8fb;border-radius:28px}
+.v3-guide .g-meta{font-size:14px;color:#4b5161;margin-top:12px}
+.v3-guide .g-answer{background:#ffe8ec;border-radius:20px;padding:20px 22px;font-size:17px;line-height:1.55;color:#010524;margin-top:20px;max-width:760px}
+.v3-guide article{max-width:760px}
+.v3-guide article h2{font-size:24px;margin:36px 0 10px}
+.v3-guide article p{font-size:17px;line-height:1.6;color:#2b3242;margin:10px 0}
+.v3-guide article ul{margin:10px 0;padding-left:22px;display:grid;gap:8px}
+.v3-guide article li{font-size:17px;line-height:1.55;color:#2b3242}
+.v3-guide .g-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.v3-guide .g-list{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.v3-guide .g-card{display:flex;flex-direction:column;text-decoration:none;color:#010524;background:#fff;overflow:hidden}
+.v3-guide .g-card svg{width:100%;height:170px;background:#f7f8fb}
+.v3-guide .g-card span{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.v3-guide .g-card em{font-style:normal;color:#bd0e26;font-weight:700;font-size:13px}
+.v3-guide .g-card small{color:#4b5161;font-size:13px}
+@media (max-width:860px){.v3-guide .g-hero,.v3-guide .g-list{grid-template-columns:1fr}.v3-guide .g-art{justify-self:start;max-width:320px}}

@@ -13,6 +13,7 @@ import { HTML_LIMITED_BOTS, AI_CRAWLERS } from '../lib/bots';
 import { SEO_CATEGORIES, CATEGORIES_TO_CREATE, findBySeoSlug, findByInternalSlug } from '../lib/categories';
 import { organizationJsonLd, breadcrumbJsonLd } from '../lib/jsonld';
 import { PUBLIC_DOCUMENTS } from '../lib/documents';
+import { GUIDES } from '../lib/guides';
 
 describe('absoluteUrl', () => {
   it('builds absolute URLs on the canonical origin', () => {
@@ -73,6 +74,8 @@ describe('sitemap.xml', () => {
       ...['/comment-ca-marche', '/comment-ca-marche/reparateur', '/protection-revime', '/reparation', '/devenir-reparateur', '/qui-sommes-nous', '/aide', '/reparateurs', '/demandes'].map((p) => `${SITE_URL}${p}`),
       ...PUBLIC_DOCUMENTS.map((d) => `${SITE_URL}/${d.slug}`),
       `${SITE_URL}/suppression-compte`,
+      `${SITE_URL}/guides`,
+      ...GUIDES.map((g) => `${SITE_URL}/guides/${g.slug}`),
     ]);
   });
   it('never uses fields Google ignores, nor a fake "now" lastmod', async () => {

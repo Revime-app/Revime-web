@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { buildMetadata } from '../../../lib/seo';
 import { SHOW_SAMPLE } from '../../../components/home/home-sample';
 import { Crumb, EndCta, Ic } from '../../../components/v3/ui';
+import { ObjectIllustration, type IllustrationName } from '../../../components/v3/ObjectIllustration';
 import { SEO_CATEGORIES, findByInternalSlug } from '../../../lib/categories';
 import { deObj } from '../../../lib/object-pages';
 
@@ -15,15 +16,15 @@ export const metadata: Metadata = buildMetadata({
 const D = (f: string) => `/demo/${f}.webp`;
 
 /** The objects people publish most, each opening the directory on its category. */
-const TOP = [
-  { t: 'Téléphone', n: 'SmartPhone01', d: 'Écran, batterie, connecteur', img: D('ordinateur'), slug: 'smartphone' },
-  { t: 'Ordinateur', n: 'Laptop', d: 'Portable, clavier, lenteurs', img: D('ordinateur'), slug: 'ordinateur' },
-  { t: 'Électroménager', n: 'WashingMachine', d: 'Cafetière, aspirateur, four', img: D('cafetiere'), slug: 'petit-electromenager' },
-  { t: 'Vélo', n: 'Bicycle01', d: 'Freins, dérailleur, pneu', img: D('velo'), slug: 'velos' },
-  { t: 'Trottinette', n: 'Scooter01', d: 'Batterie, frein, démarrage', img: D('trottinette'), slug: 'trottinettes-electriques' },
-  { t: 'Console', n: 'GameController01', d: 'Manette, lecteur, HDMI', img: D('manette'), slug: 'console' },
-  { t: 'Montre et bijou', n: 'SmartWatch01', d: 'Pile, bracelet, verre', img: D('montre'), slug: 'montres-bijoux' },
-  { t: 'Chaussures et cuir', n: 'ShoppingBag01', d: 'Semelle, talon, sac', img: D('bottines'), slug: 'chaussures' },
+const TOP: { t: string; d: string; ill: IllustrationName; slug: string }[] = [
+  { t: 'Téléphone', d: 'Écran, batterie, connecteur', ill: 'telephone', slug: 'smartphone' },
+  { t: 'Ordinateur', d: 'Portable, clavier, lenteurs', ill: 'ordinateur', slug: 'ordinateur' },
+  { t: 'Électroménager', d: 'Lave-linge, cafetière, four', ill: 'electromenager', slug: 'electromenager' },
+  { t: 'Vélo', d: 'Freins, dérailleur, pneu', ill: 'velo', slug: 'velos' },
+  { t: 'Trottinette', d: 'Batterie, frein, démarrage', ill: 'trottinette', slug: 'trottinettes-electriques' },
+  { t: 'Console', d: 'Manette, lecteur, HDMI', ill: 'console', slug: 'console' },
+  { t: 'Montre et bijou', d: 'Pile, bracelet, verre', ill: 'montre', slug: 'montres-bijoux' },
+  { t: 'Chaussures et cuir', d: 'Semelle, talon, sac', ill: 'chaussures', slug: 'chaussures' },
 ];
 
 /** The app's eight families (same wording as the publish form), with their specialities. */
@@ -136,11 +137,10 @@ export default function ReparationHub() {
           </div>
           <div className="g4 v3-stagger">
             {TOP.map((c) => (
-              <Link key={c.t} href={findByInternalSlug(c.slug) ? `/reparation/${findByInternalSlug(c.slug)!.seoSlug}` : `/reparateurs?categorie=${c.slug}`} className="topcard lift zoom">
-                <div className="ph" style={{ position: 'absolute', inset: 0, background: `url('${c.img}') center/cover` }} />
-                <span className="ico"><Ic n={c.n} s={22} /></span>
-                <strong style={{ fontSize: 20 }}>{c.t}</strong>
-                <span style={{ fontSize: 14, opacity: 0.9 }}>{c.d}</span>
+              <Link key={c.t} href={findByInternalSlug(c.slug) ? `/reparation/${findByInternalSlug(c.slug)!.seoSlug}` : `/reparateurs?categorie=${c.slug}`} className="topill card lift">
+                <ObjectIllustration name={c.ill} className="topill__art" />
+                <strong>{c.t}</strong>
+                <span>{c.d}</span>
               </Link>
             ))}
           </div>
@@ -157,9 +157,7 @@ export default function ReparationHub() {
         <div className="g2 v3-stagger">
           {FAM.map((f) => (
             <div key={f.t} className="card fam lift">
-              <div className="img" style={{ backgroundImage: `url('${f.img}')` }}>
-                <span className="sq sq-white" style={{ width: 36, height: 36, borderRadius: 11 }}><Ic n={f.n} s={18} /></span>
-              </div>
+              <div className="fam-ico" aria-hidden="true"><Ic n={f.n} s={46} /></div>
               <div>
                 <h3>{f.t}</h3>
                 <div className="subs">

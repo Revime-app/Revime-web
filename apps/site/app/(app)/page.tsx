@@ -7,9 +7,11 @@ import { Huge } from '../../components/app/huge';
 import { HomePersonal } from './HomeIslands';
 import { HomeDemandes, HomeQuickStart, HomeRepairers } from '../../components/home/HomeV2';
 import { SCENE0, SCENE1, SCENE2, CARDS } from '../../components/home/home-scenes';
-import { SAMPLE_GUIDES, SAMPLE_REVIEWS, SAMPLE_STATS, SHOW_SAMPLE } from '../../components/home/home-sample';
+import { SAMPLE_REVIEWS, SAMPLE_STATS, SHOW_SAMPLE } from '../../components/home/home-sample';
 import { HomeSwitch } from '../../components/home/SignedInHome';
 import '../../components/home/home.css';
+import { GUIDES } from '../../lib/guides';
+import { ObjectIllustration } from '../../components/v3/ObjectIllustration';
 
 export const metadata: Metadata = buildMetadata({
   title: 'REVIME – Réparation de tous vos objets',
@@ -265,34 +267,31 @@ export default function HomePage() {
       )}
 
       <div className="hm-band hm-band--grey">
-        {SHOW_SAMPLE && (
-          <section className="hm-in hm-sec">
-            <div className="hm-head">
-              <div>
-                <h2>Avant d’appeler : nos guides de panne</h2>
-                <p>Écrits et vérifiés par des réparateurs REVIME. Parfois, une vérification suffit.</p>
-              </div>
-              <Link href="/aide" className="hm-more">
-                Tous les guides <Huge name="ArrowRight01" size={18} />
+        <section className="hm-in hm-sec">
+          <div className="hm-head">
+            <div>
+              <h2>Avant d’appeler : nos guides de panne</h2>
+              <p>Les vérifications simples à faire avant de publier une demande. Parfois, elles suffisent.</p>
+            </div>
+            <Link href="/guides" className="hm-more">
+              Tous les guides <Huge name="ArrowRight01" size={18} />
+            </Link>
+          </div>
+          <div className="hm-grid3">
+            {GUIDES.map((g) => (
+              <Link key={g.slug} href={`/guides/${g.slug}`} className="hm-guide hm-lift">
+                <span className="hm-guide__photo hm-guide__photo--art">
+                  <ObjectIllustration name={g.illustration} />
+                </span>
+                <span className="hm-guide__body">
+                  <span className="hm-cat">{g.category}</span>
+                  <strong>{g.title}</strong>
+                  <span className="hm-muted">Par l’équipe REVIME · {g.minutes} min de lecture</span>
+                </span>
               </Link>
-            </div>
-            <div className="hm-grid3">
-              {SAMPLE_GUIDES.map((g) => (
-                <Link key={g.title} href="/aide" className="hm-guide hm-lift hm-zoom">
-                  <span className="hm-guide__photo">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={g.img} alt="" loading="lazy" />
-                  </span>
-                  <span className="hm-guide__body">
-                    <span className="hm-cat">{g.category}</span>
-                    <strong>{g.title}</strong>
-                    <span className="hm-muted">Par {g.author} · 4 min de lecture</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+            ))}
+          </div>
+        </section>
         <section className="hm-in hm-sec">
           <h2>Des réparateurs près de chez vous</h2>
           <div className="hm-cities">
