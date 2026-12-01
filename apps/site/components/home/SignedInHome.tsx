@@ -12,7 +12,7 @@ import {
 } from '@revime/shared';
 import { useSession } from '../../lib/client/session';
 import { useApi } from '../../lib/client/use-api';
-import { nextStep } from '../../lib/client/next-step';
+import { nextCta, nextStep, shortStatus } from '../../lib/client/next-step';
 import { Huge } from '../app/huge';
 import { CategoryIcon, iconForLabel } from '../app/categories';
 import { Loader, MACRO_STEPS, demandeStatus, euroFmt, initials, macroStep } from '../app/ui';
@@ -81,16 +81,16 @@ export function ReqCard({ d }: { d: DemandeListItem }) {
   const n = nextStep(d);
   const color = n?.who === 'you' ? '#bd0e26' : n?.who === 'them' ? '#25324f' : '#4b5161';
   const tone = n?.who === 'you' ? 'pill-red' : s.tone === 'verified' ? 'pill-green' : n?.who === 'them' ? 'pill-navy' : 'pill-white';
-  const cta = n?.who === 'you' ? (d.offerCount > 0 && d.status === 'OPEN' ? 'Comparer les offres' : 'Voir et agir') : 'Voir le suivi';
+  const cta = nextCta(d, n);
   return (
     <article className="rq card lift">
       <div className="rq-top">
         <Thumb d={d} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <span className={`pill ${tone}`} style={{ fontSize: 12, padding: '4px 10px', border: tone === 'pill-white' ? '1px solid #e6e7eb' : undefined }}>
-            {s.label}
+          <span className={`pill ${tone}`} style={{ fontSize: 12, padding: '4px 10px', whiteSpace: 'nowrap', border: tone === 'pill-white' ? '1px solid #e6e7eb' : undefined }}>
+            {shortStatus(s.label)}
           </span>
-          <h3 style={{ marginTop: 6, fontSize: 17 }}>{d.title}</h3>
+          <h3 style={{ marginTop: 8, fontSize: 18, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{d.title}</h3>
         </div>
       </div>
       <Stepper d={d} />

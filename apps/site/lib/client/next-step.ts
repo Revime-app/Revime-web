@@ -28,3 +28,22 @@ export function nextStep(d: Pick<DemandeListItem, 'status' | 'offerCount' | 'com
   if (d.status === 'DONE') return { who: 'none', label: 'Terminé', text: 'réparation terminée.' };
   return null;
 }
+
+/** A card's badge: the part after « — » (« Offre sélectionnée — Paiement en attente » → « Paiement en attente »), on one line. */
+export function shortStatus(label: string): string {
+  const tail = label.split(' — ')[1];
+  return tail ? tail.charAt(0).toUpperCase() + tail.slice(1) : label;
+}
+
+/** The card's button says what happens when you click it. */
+export function nextCta(d: Pick<DemandeListItem, 'status' | 'offerCount' | 'commande'>, n: NextStep | null): string {
+  const c = d.commande;
+  if (c?.status === 'PENDING_PAYMENT') return 'Payer l’offre choisie';
+  if (n?.who === 'you') {
+    if (c?.status === 'PAID' && c.step === 'AWAITING_VALIDATION') return 'Valider la réparation';
+    if (d.status === 'OPEN' && d.offerCount > 1) return `Comparer les ${d.offerCount} offres`;
+    if (d.status === 'OPEN' && d.offerCount === 1) return 'Voir l’offre';
+    return 'Voir et agir';
+  }
+  return n?.who === 'them' ? 'Voir le suivi' : 'Voir';
+}

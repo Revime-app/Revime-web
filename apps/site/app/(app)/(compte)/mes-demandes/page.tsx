@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { DemandeListItem } from '@revime/shared';
 import { useRequireSession } from '../../../../lib/client/session';
 import { useApi } from '../../../../lib/client/use-api';
-import { nextStep } from '../../../../lib/client/next-step';
+import { nextCta, nextStep, shortStatus } from '../../../../lib/client/next-step';
 import { Loader, demandeStatus } from '../../../../components/app/ui';
 import { Huge } from '../../../../components/app/huge';
 import { Stepper, Thumb } from '../../../../components/home/SignedInHome';
@@ -30,16 +30,16 @@ function Row({ d }: { d: DemandeListItem }) {
   const s = demandeStatus(d);
   const n = nextStep(d);
   const you = n?.who === 'you';
-  const done = !n || n.who === 'none';
   const color = you ? '#bd0e26' : n?.who === 'them' ? '#25324f' : '#4b5161';
   const tone = you ? 'pill-red' : s.tone === 'verified' ? 'pill-green' : n?.who === 'them' ? 'pill-navy' : 'pill-white';
-  const cta = you ? (d.status === 'OPEN' && d.offerCount > 0 ? 'Comparer les offres' : 'Agir maintenant') : done ? 'Voir' : 'Voir le suivi';
+  const cta = nextCta(d, n);
+  const toPay = d.commande?.status === 'PENDING_PAYMENT';
   return (
     <article className={you ? 'rr card act' : 'rr card'}>
       <Thumb d={d} size={72} />
       <div>
-        <span className={`pill ${tone}`} style={{ fontSize: 12, padding: '4px 10px', border: tone === 'pill-white' ? '1px solid #e6e7eb' : undefined }}>
-          {s.label}
+        <span className={`pill ${tone}`} style={{ fontSize: 12, padding: '4px 10px', whiteSpace: 'nowrap', border: tone === 'pill-white' ? '1px solid #e6e7eb' : undefined }}>
+          {shortStatus(s.label)}
         </span>
         <h3 style={{ marginTop: 6 }}>{d.title}</h3>
         <p className="m">
@@ -59,7 +59,12 @@ function Row({ d }: { d: DemandeListItem }) {
         )}
       </div>
       <div className="c4 pr">
-        {d.status === 'OPEN' ? (
+        {toPay ? (
+          <>
+            <strong>Offre choisie</strong>
+            à payer
+          </>
+        ) : d.status === 'OPEN' ? (
           <>
             <strong>
               {d.offerCount} offre{d.offerCount > 1 ? 's' : ''}
