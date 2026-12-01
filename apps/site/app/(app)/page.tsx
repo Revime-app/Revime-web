@@ -10,7 +10,7 @@ import { SCENE0, SCENE1, SCENE2, CARDS } from '../../components/home/home-scenes
 import { SAMPLE_REVIEWS, SAMPLE_STATS, SHOW_SAMPLE } from '../../components/home/home-sample';
 import { HomeSwitch } from '../../components/home/SignedInHome';
 import '../../components/home/home.css';
-import { GUIDES } from '../../lib/guides';
+import { FEATURED_GUIDES } from '../../lib/guides';
 import { ObjectIllustration } from '../../components/v3/ObjectIllustration';
 
 export const metadata: Metadata = buildMetadata({
@@ -278,7 +278,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="hm-grid3">
-            {GUIDES.map((g) => (
+            {FEATURED_GUIDES.map((g) => (
               <Link key={g.slug} href={`/guides/${g.slug}`} className="hm-guide hm-lift">
                 <span className="hm-guide__photo hm-guide__photo--art">
                   <ObjectIllustration name={g.illustration} />

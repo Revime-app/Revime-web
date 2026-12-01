@@ -26,7 +26,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const g = findGuide((await params).slug);
   if (!g) notFound();
   const path = `/guides/${g.slug}`;
-  const others = GUIDES.filter((x) => x.slug !== g.slug);
+  const others = [...GUIDES.filter((x) => x.slug !== g.slug && x.objectSlug === g.objectSlug), ...GUIDES.filter((x) => x.objectSlug !== g.objectSlug)].slice(0, 6);
   return (
     <div className="v3 v3-guide">
       <JsonLd
@@ -65,21 +65,62 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
         </div>
         <p className="g-answer">{g.answer}</p>
         <article>
+          {g.table && (
+            <section>
+              <h2>Diagnostic rapide</h2>
+              <div className="g-table" role="region" aria-label="Diagnostic rapide" tabIndex={0}>
+                <table>
+                  <thead>
+                    <tr><th scope="col">Ce que vous constatez</th><th scope="col">Cause probable</th><th scope="col">Que faire</th></tr>
+                  </thead>
+                  <tbody>
+                    {g.table.map((r) => (
+                      <tr key={r.symptom}><td>{r.symptom}</td><td>{r.cause}</td><td>{r.action}</td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
           {g.sections.map((s) => (
             <section key={s.h}>
               <h2>{s.h}</h2>
+              {s.steps && (
+                <ol className="g-steps">
+                  {s.steps.map((li) => <li key={li}>{li}</li>)}
+                </ol>
+              )}
               {s.list && (
                 <ul>
                   {s.list.map((li) => <li key={li}>{li}</li>)}
                 </ul>
               )}
               {s.p?.map((p) => <p key={p}>{p}</p>)}
+              {s.warn && <p className="g-warn" role="note"><strong>Attention :</strong> {s.warn}</p>}
             </section>
           ))}
-          <div className="g-cta">
-            <Link href={`/publier?categorie=${g.publishCategory}`} className="btn btn-red">Décrire ma panne<Ic n="ArrowRight01" s={20} /></Link>
-            <Link href={`/reparation/${g.objectSlug}`} className="btn btn-line">Voir les réparateurs</Link>
-          </div>
+          {g.faq && g.faq.length > 0 && (
+            <section>
+              <h2>Questions fréquentes</h2>
+              {g.faq.map(([q, a]) => (
+                <details key={q} className="faq">
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </section>
+          )}
+          <section className="g-brief">
+            <h2>Pour recevoir des offres justes</h2>
+            <p>Dans votre demande, indiquez :</p>
+            <ul>
+              {g.brief.map((b) => <li key={b}>{b}</li>)}
+            </ul>
+            <div className="g-cta">
+              <Link href={`/publier?categorie=${g.publishCategory}`} className="btn btn-red">Décrire ma panne<Ic n="ArrowRight01" s={20} /></Link>
+              <Link href={`/reparation/${g.objectSlug}`} className="btn btn-line">Voir les réparateurs</Link>
+            </div>
+          </section>
         </article>
       </section>
       <section className="in sec">

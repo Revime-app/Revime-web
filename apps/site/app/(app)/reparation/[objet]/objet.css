@@ -25,3 +25,7 @@
   .v3-objet .obj-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
   .v3-objet .obj-split,.v3-objet .obj-reps,.v3-objet .obj-dem,.v3-objet .obj-steps{grid-template-columns:1fr}
 }
+.v3-objet .obj-guides{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.v3-objet .obj-guides a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;text-decoration:none;color:#010524;background:#fff}
+.v3-objet .obj-guides .grey{font-size:13px}
+@media (max-width:860px){.v3-objet .obj-guides{grid-template-columns:1fr}}

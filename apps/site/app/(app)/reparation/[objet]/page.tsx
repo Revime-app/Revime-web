@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { SEO_CATEGORIES } from '../../../../lib/categories';
 import { deObj, euros, h1For, hasData, loadObjectPage } from '../../../../lib/object-pages';
 import { CATEGORY_CONTENT } from '../../../../lib/category-content';
+import { guidesFor } from '../../../../lib/guides';
 import { JsonLd, breadcrumbJsonLd, categoryServiceJsonLd } from '../../../../lib/jsonld';
 import { buildMetadata } from '../../../../lib/seo';
 import { cssUrl } from '../../../../lib/safe-url';
@@ -209,6 +210,22 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
                 <strong>{x.title}</strong>
                 <span className="grey">{x.locationLabel}</span>
                 <span className="pill pill-white">{x.budgetCents ? `Budget ${euros(x.budgetCents)}` : 'Offres libres'}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {guidesFor(seo.seoSlug).length > 0 && (
+        <section className="in sec">
+          <h2>Avant d’appeler : nos guides</h2>
+          <ul className="obj-guides">
+            {guidesFor(seo.seoSlug).map((g) => (
+              <li key={g.slug}>
+                <Link href={`/guides/${g.slug}`} className="card lift">
+                  <strong>{g.title}</strong>
+                  <span className="grey">{g.minutes} min de lecture</span>
+                </Link>
               </li>
             ))}
           </ul>
