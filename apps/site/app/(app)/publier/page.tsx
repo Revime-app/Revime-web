@@ -123,15 +123,22 @@ function PublishForm() {
   const brandId = (brands.data ?? []).find((b) => b.name.toLowerCase() === brand.trim().toLowerCase())?.id ?? null;
   const models = useApi<PublicDeviceModelDto[]>(brandId ? `/models?brandId=${brandId}&categoryId=${categoryId}` : null);
 
-  // `?categorie=<slug>` from a category tile preselects it.
+  // `?categorie=<slug>` from a category tile preselects it, once per link: afterwards the person can
+  // pick another family or object freely (before, clearing the choice re-applied the tile's one).
+  const preselected = useRef<string | null>(null);
   useEffect(() => {
     const slug = search.get('categorie');
-    const hit = slug ? all.find((c) => c.slug === slug) : undefined;
-    if (hit && !categoryId) {
-      setCategoryId(hit.parentId ? hit.id : '');
-      setRootId(hit.parentId ?? hit.id);
-    }
-  }, [all, search, categoryId]);
+    if (!slug || preselected.current === slug) return;
+    const hit = all.find((c) => c.slug === slug);
+    if (!hit) return;
+    // A new tile link replaces the choice; the same link never overrides what was picked since.
+    const first = preselected.current === null;
+    preselected.current = slug;
+    if (first && categoryId && !editId) return;
+    if (editId) return;
+    setCategoryId(hit.parentId ? hit.id : '');
+    setRootId(hit.parentId ?? hit.id);
+  }, [all, search, categoryId, editId]);
 
   useEffect(() => {
     const d = editing.data;
