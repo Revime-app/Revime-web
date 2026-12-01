@@ -2,7 +2,9 @@
  * The SEO foundations of revime.fr (phase 1 of the plan d'action, 24/11/2026). These tests pin
  * the rules the skills set, so a later change cannot quietly break indexing.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
 import robots, { PRIVATE_PATHS } from '../app/robots';
 import sitemap from '../app/sitemap';
 import { buildMetadata, privatePageMetadata, TITLE_MAX } from '../lib/seo';
@@ -60,8 +62,11 @@ describe('robots.txt', () => {
 });
 
 describe('sitemap.xml', () => {
-  const entries = sitemap();
-  it('lists only pages that exist today', () => {
+  // API unreachable in tests: only the fixed pages are listed, never an object page or fiche without data.
+  vi.stubGlobal('fetch', async () => new Response('', { status: 503 }));
+  const entriesP = sitemap();
+  it('lists only pages that exist today', async () => {
+    const entries = await entriesP;
     const urls = entries.map((e) => e.url);
     expect(urls).toEqual([
       SITE_URL,
@@ -70,8 +75,8 @@ describe('sitemap.xml', () => {
       `${SITE_URL}/suppression-compte`,
     ]);
   });
-  it('never uses fields Google ignores, nor a fake "now" lastmod', () => {
-    for (const e of entries) {
+  it('never uses fields Google ignores, nor a fake "now" lastmod', async () => {
+    for (const e of await entriesP) {
       expect(e.changeFrequency).toBeUndefined();
       expect(e.priority).toBeUndefined();
       expect(e.lastModified).toBeUndefined();

@@ -121,7 +121,7 @@ export default function CommentCaMarche() {
         <div className="in">
           <div className="split">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              <Crumb here="Comment ça marche" />
+              <Crumb here="Comment ça marche" path="/comment-ca-marche" />
               <div className="seg2">
                 <Link href="/comment-ca-marche" className="on" aria-current="page"><Ic n="User" s={18} />Je fais réparer</Link>
                 <Link href="/comment-ca-marche/reparateur"><Ic n="Wrench01" s={18} />Je répare</Link>

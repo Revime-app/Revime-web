@@ -1,6 +1,12 @@
 import type { MetadataRoute } from 'next';
+import type { DirectoryCardDto } from '@revime/shared';
 import { PUBLIC_DOCUMENTS } from '../lib/documents';
+import { indexableObjectSlugs } from '../lib/object-pages';
+import { serverGet } from '../lib/server-api';
 import { absoluteUrl } from '../lib/site';
+
+/** Rebuilt every hour, so a page that passes the data threshold joins the sitemap the same day. */
+export const revalidate = 3600;
 
 /**
  * sitemap.xml. Only pages that exist, return 200 and are indexable are listed.
@@ -12,11 +18,15 @@ import { absoluteUrl } from '../lib/site';
  * Category, city, repairer and guide pages are added here as each one ships (phase 2 onward),
  * each with the date of its last real data change.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [objects, repairers] = await Promise.all([indexableObjectSlugs(), serverGet<DirectoryCardDto[]>('/repairers?sort=note', 3600)]);
   return [
     { url: absoluteUrl('/') },
     ...['/comment-ca-marche', '/comment-ca-marche/reparateur', '/protection-revime', '/reparation', '/devenir-reparateur', '/qui-sommes-nous', '/aide', '/reparateurs', '/demandes'].map((p) => ({ url: absoluteUrl(p) })),
     ...PUBLIC_DOCUMENTS.map((d) => ({ url: absoluteUrl(`/${d.slug}`) })),
     { url: absoluteUrl('/suppression-compte') },
+    ...objects.map((slug) => ({ url: absoluteUrl(`/reparation/${slug}`) })),
+    // A fiche is indexable once it has a verified review (same rule as its metadata).
+    ...(repairers ?? []).filter((r) => r.reviewCount > 0).map((r) => ({ url: absoluteUrl(`/reparateurs/${r.userId}`) })),
   ];
 }

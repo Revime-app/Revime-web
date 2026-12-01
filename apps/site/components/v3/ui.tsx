@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Huge } from '../app/huge';
+import { JsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
 
 /** Small pieces shared by the v3 pages (validated mockups of 29/11/2026). */
 export function Ic({ n, s = 24 }: { n: string; s?: number }) {
@@ -58,9 +59,11 @@ export function Faq({ items, title = 'Questions fréquentes' }: { items: [string
   );
 }
 
-export function Crumb({ here }: { here: string }) {
+/** The visible trail, plus its BreadcrumbList for search engines when `path` is given. */
+export function Crumb({ here, path }: { here: string; path?: string }) {
   return (
     <nav className="crumb" aria-label="Fil d’Ariane">
+      {path && <JsonLd data={breadcrumbJsonLd([{ name: 'Accueil', path: '/' }, { name: here, path }])} />}
       <Link href="/">Accueil</Link>›<span>{here}</span>
     </nav>
   );

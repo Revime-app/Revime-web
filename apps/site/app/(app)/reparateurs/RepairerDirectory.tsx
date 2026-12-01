@@ -151,7 +151,7 @@ export function RepairerDirectory() {
     <div className="v3 v3-pros">
       <section className="pros-hero">
         <div className="in" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Crumb here="Réparateurs" />
+          <Crumb here="Réparateurs" path="/reparateurs" />
           <h1 className="rise" style={{ fontSize: 48 }}>Les réparateurs vérifiés autour de vous</h1>
           <p className="lead rise d1">Comparez les notes, les spécialités et la zone, puis demandez un devis en un clic.</p>
           <form

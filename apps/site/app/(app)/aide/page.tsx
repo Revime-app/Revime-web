@@ -14,7 +14,7 @@ export default function AidePage() {
   return (
     <div className="v3 v3-help">
       <div className="in help-crumb">
-        <Crumb here="Aide et questions" />
+        <Crumb here="Aide et questions" path="/aide" />
       </div>
       <HelpCenter />
       <section className="in sec">

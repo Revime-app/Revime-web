@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { buildMetadata } from '../../../lib/seo';
 import { SHOW_SAMPLE } from '../../../components/home/home-sample';
 import { Crumb, EndCta, Ic } from '../../../components/v3/ui';
+import { SEO_CATEGORIES, findByInternalSlug } from '../../../lib/categories';
+import { deObj } from '../../../lib/object-pages';
 
 export const metadata: Metadata = buildMetadata({
   title: 'Tout ce qu’on répare',
@@ -71,7 +73,7 @@ export default function ReparationHub() {
         <div className="in">
           <div className="split">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-              <Crumb here="Tout ce qu’on répare" />
+              <Crumb here="Tout ce qu’on répare" path="/reparation" />
               <h1 className="rise">Si ça se répare, quelqu’un près de chez vous sait le faire.</h1>
               <p className="lead rise d1">Choisissez votre objet ou décrivez la panne : on vous montre les réparateurs vérifiés de votre zone.</p>
               <form className="search rise d2" action="/reparateurs" method="get" role="search">
@@ -134,7 +136,7 @@ export default function ReparationHub() {
           </div>
           <div className="g4 v3-stagger">
             {TOP.map((c) => (
-              <Link key={c.t} href={`/reparateurs?categorie=${c.slug}`} className="topcard lift zoom">
+              <Link key={c.t} href={findByInternalSlug(c.slug) ? `/reparation/${findByInternalSlug(c.slug)!.seoSlug}` : `/reparateurs?categorie=${c.slug}`} className="topcard lift zoom">
                 <div className="ph" style={{ position: 'absolute', inset: 0, background: `url('${c.img}') center/cover` }} />
                 <span className="ico"><Ic n={c.n} s={22} /></span>
                 <strong style={{ fontSize: 20 }}>{c.t}</strong>
@@ -210,6 +212,18 @@ export default function ReparationHub() {
             </div>
           </div>
         </div>
+      </section>
+
+      <section className="in sec">
+        <h2>Toutes les réparations</h2>
+        <p className="grey" style={{ marginTop: 8 }}>Une page par objet, avec les pannes fréquentes, les réparateurs vérifiés et les demandes en cours.</p>
+        <ul className="alpha" style={{ listStyle: 'none', padding: 0, margin: '18px 0 0', columns: 3 }}>
+          {SEO_CATEGORIES.map((c) => (
+            <li key={c.seoSlug} style={{ breakInside: 'avoid', padding: '4px 0' }}>
+              <Link href={`/reparation/${c.seoSlug}`}>{c.titleWord ?? 'Réparation'} {deObj(c.object)}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <EndCta title="Une demande, et les offres arrivent." sub="Gratuit, environ 2 minutes. Vous comparez, vous choisissez." />

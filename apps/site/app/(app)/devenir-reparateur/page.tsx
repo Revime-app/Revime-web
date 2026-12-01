@@ -34,7 +34,7 @@ export default function DevenirReparateur() {
         <div className="in">
           <div className="split">
             <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-              <Crumb here="Devenir réparateur" />
+              <Crumb here="Devenir réparateur" path="/devenir-reparateur" />
               <span className="eb" style={{ background: 'rgba(255,255,255,.1)', color: '#fff' }}><Ic n="Wrench01" s={16} />Pour les pros et les particuliers qui réparent</span>
               <h1 className="rise">Des clients près de chez vous, sans les chercher.</h1>
               <p className="lead rise d1">Les demandes de réparation de votre zone arrivent sur votre téléphone et sur le site. Vous choisissez celles qui vous intéressent, vous fixez votre prix, et vous êtes payé à coup sûr.</p>

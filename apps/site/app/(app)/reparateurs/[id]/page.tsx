@@ -1,38 +1,50 @@
-'use client';
-
 import Link from 'next/link';
-import { use } from 'react';
+import { notFound } from 'next/navigation';
 import { VERIFIED_BADGE_LABEL, type RepairerProfileDto, type ReviewDto } from '@revime/shared';
 import { ContactButton } from '../../../../components/app/ContactButton';
 import { FavoriteButton } from '../../../../components/app/FavoriteButton';
-import { useApi } from '../../../../lib/client/use-api';
 import { IconPin, IconShieldCheck } from '../../../../components/app/icons';
-import { Loader, PageTitle, Stars, initials } from '../../../../components/app/ui';
+import { PageTitle, Stars, initials } from '../../../../components/app/ui';
+import { serverGet, serverGetStatus } from '../../../../lib/server-api';
+import { JsonLd, breadcrumbJsonLd, repairerJsonLd } from '../../../../lib/jsonld';
+
+/** Rendered on the server (content in the first HTML for search engines), refreshed every 10 min. */
+export const revalidate = 600;
 
 const DAYS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
 const hhmm = (m: number | null) => (m === null ? '' : `${Math.floor(m / 60)} h${m % 60 ? String(m % 60).padStart(2, '0') : ''}`);
 const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' });
 const dayFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-export default function RepairerPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const profile = useApi<RepairerProfileDto>(`/repairers/${id}`);
-  const reviews = useApi<ReviewDto[]>(`/repairers/${id}/reviews`);
-
-  if (profile.loading) return <Loader />;
+export default async function RepairerPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[\w-]{1,64}$/.test(id)) notFound();
+  const profile = await serverGetStatus<RepairerProfileDto>(`/repairers/${id}`);
+  if (profile.status === 404 || profile.status === 400) notFound();
   if (!profile.data) {
     return (
       <div className="ap-page">
         <PageTitle title="Réparateur" back="/reparateurs" />
-        <p className="ap-error">{profile.error ?? 'Ce réparateur n’est plus disponible.'}</p>
+        <p className="ap-error">Ce profil est momentanément indisponible. Réessayez dans un instant.</p>
       </div>
     );
   }
+  const reviewList = (await serverGet<ReviewDto[]>(`/repairers/${id}/reviews`)) ?? [];
   const r = profile.data as RepairerProfileDto & { specialities?: string[] };
   const week = [1, 2, 3, 4, 5, 6, 0].map((d) => r.availability.find((a) => a.dayOfWeek === d)).filter(Boolean);
 
   return (
     <div className="ap-page ap-profile">
+      <JsonLd
+        data={[
+          repairerJsonLd(r, id, reviewList),
+          breadcrumbJsonLd([
+            { name: 'Accueil', path: '/' },
+            { name: 'Réparateurs', path: '/reparateurs' },
+            { name: r.displayName, path: `/reparateurs/${id}` },
+          ]),
+        ]}
+      />
       <Link href="/reparateurs" className="ap-crumb">
         ‹ Réparateurs
       </Link>
@@ -101,12 +113,11 @@ export default function RepairerPage({ params }: { params: Promise<{ id: string 
           )}
           <section className="ap-box">
             <h2>Avis des clients</h2>
-            {reviews.loading && <Loader />}
-            {!reviews.loading && (reviews.data?.length ?? 0) === 0 && (
+            {reviewList.length === 0 && (
               <p className="ap-muted">Pas encore d’avis. Les avis viennent uniquement de clients qui ont payé une réparation sur REVIME.</p>
             )}
             <ul className="ap-reviews">
-              {reviews.data?.map((rv) => (
+              {reviewList.map((rv) => (
                 <li key={rv.id}>
                   <div className="ap-reviews__head">
                     <strong>{rv.authorName}</strong>
