@@ -10,6 +10,8 @@ import {
   type CreateDemandeInput,
   type DemandeDto,
   type MeResponse,
+  type PublicBrandDto,
+  type PublicDeviceModelDto,
   type RepairerProfileDto,
   type SignPhotoResponse,
   demandeEditPolicy,
@@ -26,6 +28,7 @@ import { Loader } from '../../../components/app/ui';
 import { Huge } from '../../../components/app/huge';
 import './publier.css';
 import { AddressInput } from '../../../components/app/AddressInput';
+import { SuggestInput } from '../../../components/app/SuggestInput';
 
 const STEPS = ['L’objet', 'La panne', 'Le mode et le lieu', 'Vérifier et publier'];
 
@@ -114,6 +117,11 @@ function PublishForm() {
   const all = categories.data ?? [];
   const roots = all.filter((c) => c.parentId === null);
   const selected = all.find((c) => c.id === categoryId);
+  // The app's brand and model pickers: brands of the chosen object, then that brand's models.
+  // Free text stays allowed (« Autre »), as in the app.
+  const brands = useApi<PublicBrandDto[]>(categoryId ? `/brands?categoryId=${categoryId}` : null);
+  const brandId = (brands.data ?? []).find((b) => b.name.toLowerCase() === brand.trim().toLowerCase())?.id ?? null;
+  const models = useApi<PublicDeviceModelDto[]>(brandId ? `/models?brandId=${brandId}&categoryId=${categoryId}` : null);
 
   // `?categorie=<slug>` from a category tile preselects it.
   useEffect(() => {
@@ -388,13 +396,22 @@ function PublishForm() {
                 <span>
                   Marque <em>facultatif</em>
                 </span>
-                <input value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="ex. Sony" maxLength={60} />
+                <SuggestInput
+                  value={brand}
+                  options={(brands.data ?? []).map((b) => b.name)}
+                  onChange={(v) => {
+                    setBrand(v);
+                    setModel('');
+                  }}
+                  placeholder="ex. Sony"
+                  maxLength={60}
+                />
               </label>
               <label className="ap-field">
                 <span>
                   Modèle <em>facultatif</em>
                 </span>
-                <input value={model} onChange={(e) => setModel(e.target.value)} placeholder="ex. DualSense (PS5)" maxLength={60} />
+                <SuggestInput value={model} options={(models.data ?? []).map((m) => m.name)} onChange={setModel} placeholder="ex. DualSense (PS5)" maxLength={60} />
               </label>
             </div>
             <label className="ap-field">
