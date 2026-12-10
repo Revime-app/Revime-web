@@ -21,20 +21,38 @@ export default function OffresDemandePage() {
   const [sort, setSort] = useState<OfferSort>('recent');
   if (!me) return <Loader />;
   const d = mine.data?.find((x) => x.id === id);
-  const list = (offers.data ?? []).filter((o) => o.demandeId === id);
+  // « Mes offres reçues » only lists offers on PUBLIC demandes (API `listReceived`). A demande sent
+  // to one réparateur (« demander un devis ») is not public, yet its card counts the offer: read the
+  // demande's own offers (`GET /demandes/:id/offers`, the screen the client pays from) instead.
+  const fromReceived = (offers.data ?? []).filter((o) => o.demandeId === id);
+  const list: ReceivedOfferListItem[] =
+    fromReceived.length > 0
+      ? fromReceived
+      : (full.data ?? [])
+          .filter((o) => o.status === 'SENT')
+          .map((o) => ({
+            id: o.id,
+            demandeId: id,
+            demandeTitle: d?.title ?? '',
+            repairerName: o.repairerName,
+            priceCents: o.priceCents,
+            delayHours: o.delayHours,
+            status: o.status,
+            createdAt: o.createdAt,
+          }));
   const title = d?.title ?? list[0]?.demandeTitle ?? 'Ma demande';
 
   return (
     <div className="v3 v3-flat v3-in v3-acc">
       <Link href="/offres-recues" className="backl"><Huge name="ArrowLeft01" size={18} />Mes offres reçues</Link>
-      {(offers.loading || mine.loading) && <Loader />}
-      {!offers.loading && !mine.loading && !d && list.length === 0 && (
+      {(offers.loading || mine.loading || full.loading) && <Loader />}
+      {!offers.loading && !mine.loading && !full.loading && !d && list.length === 0 && (
         <section className="card dem">
           <p className="ap-error">Demande introuvable. Elle a peut-être été supprimée, ou elle n’est pas à vous.</p>
           <Link href="/offres-recues" className="btn btn-navy btn-sm" style={{ marginTop: 12 }}>Mes offres reçues</Link>
         </section>
       )}
-      {!offers.loading && !mine.loading && (d || list.length > 0) && (
+      {!offers.loading && !mine.loading && !full.loading && (d || list.length > 0) && (
         <section className="card dem">
           <div className="dem-h">
             {d && <Thumb d={d} size={64} />}
