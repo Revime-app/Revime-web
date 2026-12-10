@@ -67,7 +67,7 @@ describe('payout setup', () => {
     const t = connect(null);
     await t.controller.onboarding(session);
     expect(t.security.assertSteppedUp).not.toHaveBeenCalled();
-    expect(t.service.startOnboarding).toHaveBeenCalledWith('u1');
+    expect(t.service.startOnboarding).toHaveBeenCalledWith('u1', 'app');
   });
 
   it('needs nothing while the switch is off', async () => {
