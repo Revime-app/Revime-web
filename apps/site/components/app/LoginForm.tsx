@@ -20,10 +20,16 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  // Staff accounts (super_admin) with two-factor on: the API answers the password with a
+  // challenge instead of a session, and the code from the authenticator app finishes the sign-in.
+  const [totp, setTotp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function run(action: () => Promise<{ error: { message?: string } | null }>, after: 'session' | 'code') {
+  async function run(
+    action: () => Promise<{ data?: unknown; error: { message?: string } | null }>,
+    after: 'session' | 'code',
+  ) {
     setBusy(true);
     setError(null);
     try {
@@ -35,14 +41,21 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
           // Better Auth answers in English: show the French message instead.
           const code = (res.error as { code?: string }).code ?? '';
           setError(
-            /INVALID_EMAIL_OR_PASSWORD|USER_NOT_FOUND|INVALID_PASSWORD/.test(code)
-              ? 'Adresse e-mail ou mot de passe incorrect.'
-              : /TOO_MANY|RATE/.test(code)
+            totp || /INVALID_CODE|INVALID_OTP|TWO_FACTOR/.test(code)
+              ? 'Code incorrect ou expiré. Réessayez.'
+              : /INVALID_EMAIL_OR_PASSWORD|USER_NOT_FOUND|INVALID_PASSWORD/.test(code)
+                ? 'Adresse e-mail ou mot de passe incorrect.'
+                : /TOO_MANY|RATE/.test(code)
                 ? 'Trop de tentatives. Réessayez dans quelques minutes.'
                 : /EMAIL_NOT_VERIFIED/.test(code)
                   ? 'Confirmez d’abord votre adresse e-mail (lien reçu par mail).'
                   : 'Adresse e-mail ou mot de passe incorrect.',
           );
+          return;
+        }
+        if ((res.data as { twoFactorRedirect?: boolean } | null | undefined)?.twoFactorRedirect) {
+          setTotp(true);
+          setCode('');
           return;
         }
       }
@@ -63,7 +76,8 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const address = email.trim();
-    if (method === 'password') void run(() => authClient.signIn.email({ email: address, password }), 'session');
+    if (totp) void run(() => authClient.twoFactor.verifyTotp({ code: code.trim() }), 'session');
+    else if (method === 'password') void run(() => authClient.signIn.email({ email: address, password }), 'session');
     else if (!codeSent) void run(() => authClient.emailOtp.sendVerificationOtp({ email: address, type: 'sign-in' }), 'code');
     else void run(() => authClient.signIn.emailOtp({ email: address, otp: code.trim() }), 'session');
   };
@@ -102,6 +116,20 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
       <p className="ap-hint ap-hint--right">
         <Link href="/mot-de-passe-oublie">Mot de passe oublié ?</Link>
       </p>
+      {totp && (
+        <label className="ap-field">
+          <span>Code de votre application d’authentification</span>
+          <input
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            required
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+          />
+        </label>
+      )}
       {method === 'code' && codeSent && (
         <label className="ap-field">
           <span>Code reçu à {email.trim()}</span>
@@ -123,7 +151,9 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
       <button className="ap-btn ap-btn--primary ap-btn--block" disabled={busy}>
         {busy
           ? 'Un instant…'
-          : method === 'password'
+          : totp
+            ? 'Valider le code'
+            : method === 'password'
             ? 'Se connecter'
             : codeSent
               ? 'Valider le code'
