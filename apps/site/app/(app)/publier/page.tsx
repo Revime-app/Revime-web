@@ -22,7 +22,7 @@ import { useSession } from '../../../lib/client/session';
 import { modeBody, needsClientMode } from '../../../lib/client/mode';
 import { useApi } from '../../../lib/client/use-api';
 import { LoginForm } from '../../../components/app/LoginForm';
-import { CategoryIcon, iconForLabel } from '../../../components/app/categories';
+import { CATEGORY_HUGE, CategoryIcon, iconForLabel } from '../../../components/app/categories';
 import { IconCamera, IconClose, IconPin, IconShieldCheck } from '../../../components/app/icons';
 import { Loader } from '../../../components/app/ui';
 import { Huge } from '../../../components/app/huge';
@@ -391,7 +391,7 @@ function PublishForm() {
                 {children.map((c) => (
                   <label key={c.id} className="ap-option" data-on={c.id === categoryId || undefined}>
                     <input type="radio" name="categorie" checked={c.id === categoryId} disabled={locked} onChange={() => setCategoryId(c.id)} />
-                    <CategoryIcon path={iconForLabel(c.labelFr)} size={20} />
+                    {CATEGORY_HUGE[c.slug] ? <Huge name={CATEGORY_HUGE[c.slug]!} size={20} /> : <CategoryIcon path={iconForLabel(c.labelFr)} size={20} />}
                     {c.labelFr}
                   </label>
                 ))}
@@ -658,7 +658,11 @@ function PublishForm() {
                 <img src={kept[0]?.url ?? photos[0]?.preview} alt="" />
               ) : (
                 <span className="ap-tile__icon">
-                  <CategoryIcon path={iconForLabel(selected?.labelFr ?? '')} size={30} />
+                  {selected && CATEGORY_HUGE[selected.slug] ? (
+                    <Huge name={CATEGORY_HUGE[selected.slug]!} size={30} />
+                  ) : (
+                    <CategoryIcon path={iconForLabel(selected?.labelFr ?? '')} size={30} />
+                  )}
                 </span>
               )}
             </span>

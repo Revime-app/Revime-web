@@ -14,7 +14,7 @@ import { useSession } from '../../lib/client/session';
 import { useApi } from '../../lib/client/use-api';
 import { nextCta, nextStep, shortStatus } from '../../lib/client/next-step';
 import { Huge } from '../app/huge';
-import { CategoryIcon, iconForLabel } from '../app/categories';
+import { CategoryMark } from '../app/categories';
 import { Loader, MACRO_STEPS, demandeStatus, euroFmt, initials, macroStep } from '../app/ui';
 import { safeHref, cssUrl } from '../../lib/safe-url';
 
@@ -72,7 +72,7 @@ export function Thumb({ d, size = 56 }: { d: Pick<DemandeListItem, 'photoUrl' | 
     <span className="th" style={{ width: size, height: size, backgroundImage: cssUrl(d.photoUrl) }} />
   ) : (
     <span className="th v3-thicon" style={{ width: size, height: size }}>
-      <CategoryIcon path={iconForLabel(d.categoryLabelFr)} size={Math.round(size * 0.45)} />
+      <CategoryMark label={d.categoryLabelFr} size={Math.round(size * 0.45)} />
     </span>
   );
 }

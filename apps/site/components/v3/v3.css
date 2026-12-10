@@ -686,6 +686,8 @@
 .v3-acc .vpills{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
 .v3-acc .vp{display:inline-flex;align-items:center;gap:8px;background:#e9f6ee;color:#146c3a;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px}
 .v3-acc .shg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+/* No hole at the end of the shortcuts: the last card widens to fill its row. */
+.v3-acc .shg:not(.shg4)>:last-child:nth-child(3n+2){grid-column:span 2}
 .v3-acc .sh{padding:22px;border-radius:24px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#010524;position:relative}
 .v3-acc .sh .sq{width:52px;height:52px;border-radius:16px;margin-bottom:10px}
 .v3-acc .sh .ar{position:absolute;right:20px;top:34px;color:#9aa0ab}
@@ -704,6 +706,8 @@
 .v3-acc .pstats span{font-size:12px}
 .v3-acc .vp{font-size:13px;padding:8px 12px}
 .v3-acc .shg{grid-template-columns:1fr 1fr;gap:12px}
+.v3-acc .shg:not(.shg4)>:last-child:nth-child(3n+2){grid-column:auto}
+.v3-acc .shg:not(.shg4)>:last-child:nth-child(odd){grid-column:span 2}
 .v3-acc .sh{padding:16px}
 .v3-acc .sh .sq{width:44px;height:44px}
 .v3-acc .sh .ar{right:14px;top:26px}

@@ -73,7 +73,7 @@ export function OfferGrid({
               );
             })()}
             <div className="acts">
-              <Link href={`/mes-demandes/${demandeId}/paiement?offre=${o.id}`} className={tags.length ? 'btn btn-red btn-sm' : 'btn btn-navy btn-sm'}>
+              <Link href={`/mes-demandes/${demandeId}/paiement?offre=${o.id}`} className="btn btn-red btn-sm">
                 Choisir cette offre
               </Link>
             </div>

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { nextStep } from '../../lib/client/next-step';
 import { VERIFIED_BADGE_LABEL, type DemandeListItem, type PublicDemandeView, type RepairerCardDto } from '@revime/shared';
-import { CategoryIcon, iconForLabel } from './categories';
+import { CategoryMark } from './categories';
 import { IconChevronRight, IconPin, IconShieldCheck } from './icons';
 import { Badge, MACRO_STEPS, Stars, ago, demandeStatus, euroFmt, initials, macroStep } from './ui';
 
@@ -15,7 +15,7 @@ export function DemandeTile({ d, onOpen }: { d: PublicDemandeView; onOpen?: () =
           <img src={d.photos[0]} alt="" loading="lazy" />
         ) : (
           <span className="ap-tile__icon">
-            <CategoryIcon path={iconForLabel(d.category.labelFr)} size={30} />
+            <CategoryMark label={d.category.labelFr} size={30} />
           </span>
         )}
         {d.budgetCents !== null && <span className="ap-tile__budget">Budget {euroFmt(d.budgetCents)}</span>}
@@ -88,7 +88,7 @@ export function MyDemandeRow({ d, highlight = false }: { d: DemandeListItem; hig
           // eslint-disable-next-line @next/next/no-img-element
           <img src={d.photoUrl} alt="" />
         ) : (
-          <CategoryIcon path={iconForLabel(d.categoryLabelFr)} size={24} />
+          <CategoryMark label={d.categoryLabelFr} size={24} />
         )}
       </span>
       <span className="ap-mine__body">

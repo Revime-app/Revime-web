@@ -139,7 +139,7 @@ function Bubble({ m }: { m: MessageDto }) {
   );
 }
 
-function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolean }) {
+function Thread({ id, messagingEnabled, avatarUrl }: { id: string; messagingEnabled: boolean; avatarUrl?: string | null }) {
   const thread = usePoll<ConversationDto>(`/conversations/${id}`, THREAD_MS);
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -239,7 +239,12 @@ function Thread({ id, messagingEnabled }: { id: string; messagingEnabled: boolea
         <Link href="/messages" className="ap-thread__back ap-only-narrow" aria-label="Toutes les conversations">
           <IconArrowLeft size={20} />
         </Link>
-        <span className="ap-avatar" aria-hidden="true">{initials(t.counterpartName)}</span>
+        {avatarUrl && safeHref(avatarUrl) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={safeHref(avatarUrl)!} alt="" className="ap-avatar" />
+        ) : (
+          <span className="ap-avatar" aria-hidden="true">{initials(t.counterpartName)}</span>
+        )}
         <div>
           <strong>
             {t.counterpartIsRepairer ? <Link href={`/reparateurs/${t.counterpartUserId}`}>{t.counterpartName}</Link> : t.counterpartName}
@@ -410,7 +415,7 @@ function Inbox() {
       </aside>
       <div className="ap-messages__thread">
         {current ? (
-          <Thread key={current} id={current} messagingEnabled={me.messagingEnabled ?? true} />
+          <Thread key={current} id={current} messagingEnabled={me.messagingEnabled ?? true} avatarUrl={list.data?.find((c) => c.id === current)?.avatarUrl} />
         ) : (
           <div className="ap-empty ap-only-wide">
             <IconMessage size={28} />

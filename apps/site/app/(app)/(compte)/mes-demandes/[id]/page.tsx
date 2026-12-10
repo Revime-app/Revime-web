@@ -7,7 +7,7 @@ import { demandeEditPolicy, protectionCentsFor, VERIFIED_BADGE_LABEL, type Deman
 import { api, errorMessage } from '../../../../../lib/client/api';
 import { useRequireSession } from '../../../../../lib/client/session';
 import { useApi } from '../../../../../lib/client/use-api';
-import { CategoryIcon, iconForLabel } from '../../../../../components/app/categories';
+import { CategoryMark } from '../../../../../components/app/categories';
 import { SuccessMark } from '../../../../../components/app/SuccessMark';
 import { IconShieldCheck } from '../../../../../components/app/icons';
 import { Badge, Loader, MACRO_STEPS, Stars, demandeStatus, euroFmt, initials, macroStep } from '../../../../../components/app/ui';
@@ -270,7 +270,7 @@ function Detail({ id }: { id: string }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={d.photoUrls[0]} alt="" />
           ) : (
-            <CategoryIcon path={iconForLabel(d.category.labelFr)} size={30} />
+            <CategoryMark label={d.category.labelFr} size={30} />
           )}
         </span>
         <div className="ap-detail__title">

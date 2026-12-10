@@ -9,7 +9,7 @@ import { useApi } from '../../../lib/client/use-api';
 import { useSession } from '../../../lib/client/session';
 import { FilterBar, SearchTabs, useBrowseFilters } from '../../../components/app/Browse';
 import { DemandeTile } from '../../../components/app/cards';
-import { CategoryIcon, iconForLabel } from '../../../components/app/categories';
+import { CategoryMark } from '../../../components/app/categories';
 import { IconClose, IconPin } from '../../../components/app/icons';
 import { Loader, ago, euroFmt } from '../../../components/app/ui';
 
@@ -36,7 +36,7 @@ function DemandeSheet({ d, onClose }: { d: PublicDemandeView; onClose: () => voi
             ))
           ) : (
             <span className="ap-tile__icon">
-              <CategoryIcon path={iconForLabel(d.category.labelFr)} size={40} />
+              <CategoryMark label={d.category.labelFr} size={40} />
             </span>
           )}
         </div>

@@ -1,3 +1,4 @@
+import { Huge } from './huge';
 /**
  * The categories the site puts forward, by the slugs of the API's catalogue (same as the app's
  * tiles). Each one names what people actually bring in, so a visitor recognises his problem.
@@ -84,4 +85,85 @@ export function CategoryIcon({ path, size = 24 }: { path: string; size?: number 
       <path d={path} />
     </svg>
   );
+}
+
+/**
+ * The app's Hugeicons glyph for each catalogue category, by slug (10/12/2026). The site falls back
+ * to the drawn icons above for a slug missing here.
+ */
+export const CATEGORY_HUGE: Record<string, string> = {
+  smartphone: 'SmartPhone01',
+  tablette: 'SmartPhone01',
+  ordinateur: 'Laptop',
+  console: 'GameController01',
+  televisions: 'Tv01',
+  'photo-video': 'Camera01',
+  'audio-enceintes': 'Speaker01',
+  'casques-ecouteurs': 'Headset',
+  'objets-connectes': 'SmartWatch01',
+  'autres-appareils-electroniques': 'Cpu',
+  electromenager: 'WashingMachine',
+  'petit-electromenager': 'Plug01',
+  meubles: 'Sofa01',
+  'jardin-outillage': 'Wrench01',
+  eclairage: 'Idea01',
+  decoration: 'Image01',
+  'autres-objets-maison': 'Home01',
+  velos: 'Bicycle01',
+  'velos-electriques': 'Bicycle01',
+  'trottinettes-electriques': 'Scooter01',
+  'autres-mobilite': 'Scooter01',
+  vetements: 'TShirt',
+  chaussures: 'ShoppingBag01',
+  'sacs-maroquinerie': 'ShoppingBag01',
+  'montres-bijoux': 'SmartWatch01',
+  accessoires: 'Tag01',
+  'instruments-musique': 'Guitar',
+  'jeux-jouets': 'GameController01',
+  'articles-sport': 'Award01',
+  'loisirs-creatifs': 'Edit02',
+  voitures: 'Car01',
+  motos: 'Scooter01',
+  'equipement-automobile': 'Car01',
+  'equipement-bebe': 'BabyBed01',
+  jouets: 'BabyBed01',
+  'mobilier-enfant': 'BabyBed01',
+};
+
+const LABEL_HUGE: [RegExp, string][] = [
+  [/petit.*[ée]lectrom/i, 'Plug01'],
+  [/[ée]lectrom|lave|frigo|r[ée]frig/i, 'WashingMachine'],
+  [/smartphone|t[ée]l[ée]phone|tablette/i, 'SmartPhone01'],
+  [/ordinateur|pc|portable/i, 'Laptop'],
+  [/console|jeux vid/i, 'GameController01'],
+  [/t[ée]l[ée]vis|t[ée]l[ée]\b/i, 'Tv01'],
+  [/photo|vid[ée]o|cam[ée]ra/i, 'Camera01'],
+  [/casque|[ée]couteur/i, 'Headset'],
+  [/audio|enceinte|hi-?fi/i, 'Speaker01'],
+  [/montre|bijou|connect[ée]/i, 'SmartWatch01'],
+  [/meuble|mobilier|canap/i, 'Sofa01'],
+  [/jardin|outil|bricol/i, 'Wrench01'],
+  [/[ée]clairage|lampe/i, 'Idea01'],
+  [/d[ée]co/i, 'Image01'],
+  [/v[ée]lo/i, 'Bicycle01'],
+  [/trottinette|moto|scooter|mobilit/i, 'Scooter01'],
+  [/voiture|auto/i, 'Car01'],
+  [/v[êe]tement|textile|couture/i, 'TShirt'],
+  [/chaussure|sac|maroquin|cuir/i, 'ShoppingBag01'],
+  [/instrument|musique|guitare/i, 'Guitar'],
+  [/b[ée]b[ée]|enfant|jouet/i, 'BabyBed01'],
+  [/sport/i, 'Award01'],
+  [/maison/i, 'Home01'],
+  [/[ée]lectroni/i, 'Cpu'],
+];
+
+/** The app's glyph for a category given its label, or null when nothing matches. */
+export function hugeForLabel(label: string): string | null {
+  return LABEL_HUGE.find(([re]) => re.test(label))?.[1] ?? null;
+}
+
+/** A category's icon from its label: the app's glyph when known, the drawn fallback otherwise. */
+export function CategoryMark({ label, size = 24 }: { label: string; size?: number }) {
+  const name = hugeForLabel(label);
+  return name ? <Huge name={name} size={size} /> : <CategoryIcon path={iconForLabel(label)} size={size} />;
 }

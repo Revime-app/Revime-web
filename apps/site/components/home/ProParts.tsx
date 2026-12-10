@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { STEP_LABEL, isRepairerTurn, nextStepFor, repairStatus, type CommandeListItem, type FeedItem } from '@revime/shared';
 import { Huge } from '../app/huge';
-import { CategoryIcon, iconForLabel } from '../app/categories';
+import { CategoryMark } from '../app/categories';
 import { ago, euroFmt } from '../app/ui';
 import { safeHref, cssUrl } from '../../lib/safe-url';
 
@@ -96,7 +96,7 @@ export function FeedRow({ f }: { f: FeedItem }) {
       {f.photoUrl ? (
         <span className="th" style={{ backgroundImage: cssUrl(f.photoUrl) }} />
       ) : (
-        <span className="th v3-thicon"><CategoryIcon path={iconForLabel(f.categoryLabelFr)} size={26} /></span>
+        <span className="th v3-thicon"><CategoryMark label={f.categoryLabelFr} size={26} /></span>
       )}
       <div style={{ minWidth: 0 }}>
         {fresh && !f.hasMyOffer && <span className="pill pill-red" style={{ fontSize: 11, padding: '3px 8px', marginBottom: 4 }}>Nouvelle</span>}

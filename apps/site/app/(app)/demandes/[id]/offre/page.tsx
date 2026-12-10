@@ -22,7 +22,7 @@ import {
 import { api, ApiError, errorMessage } from '../../../../../lib/client/api';
 import { useRequireSession } from '../../../../../lib/client/session';
 import { useApi } from '../../../../../lib/client/use-api';
-import { CategoryIcon, iconForLabel } from '../../../../../components/app/categories';
+import { CategoryMark } from '../../../../../components/app/categories';
 import { SuccessMark } from '../../../../../components/app/SuccessMark';
 import { FavoriteButton } from '../../../../../components/app/FavoriteButton';
 import { IconPin, IconShieldCheck } from '../../../../../components/app/icons';
@@ -161,7 +161,7 @@ export default function OfferPage({ params }: { params: Promise<{ id: string }> 
         <form className="ap-stack" onSubmit={submit} noValidate>
           <section className="ap-box ap-offerform__demande">
             <span className="ap-offerform__ic" aria-hidden="true">
-              <CategoryIcon path={iconForLabel(d.category.labelFr)} size={26} />
+              <CategoryMark label={d.category.labelFr} size={26} />
             </span>
             <div>
               <p className="ap-tile__cat" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
