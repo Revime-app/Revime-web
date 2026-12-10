@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       {DEMO && <div className="ap-demo">Aperçu avec des données fictives : rien n’est envoyé.</div>}
       {PREPROD && !DEMO && (
-        <div className="ap-demo ap-demo--preprod">Pré-production : site de test, paiements en mode test (aucun débit réel).</div>
+        <div className="ap-demo ap-demo--preprod">Pré-version du site : branchée sur l’appli, les comptes, demandes et paiements sont réels.</div>
       )}
 
       <header className={hidden ? 'ap-header is-hidden' : 'ap-header'}>
