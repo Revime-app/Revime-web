@@ -28,7 +28,7 @@ function isOn(pathname: string, href: string) {
  */
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { status, me } = useSession();
+  const { status, me, guessOut } = useSession();
   const signedIn = status === 'in';
   const loginHref = (to: string) => (signedIn ? to : `/connexion?suite=${encodeURIComponent(to)}`);
   const searching = isOn(pathname, '/reparateurs') || isOn(pathname, '/demandes');
@@ -101,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
             <NotifBell />
             {signedIn && <AccountMenu />}
-            {status === 'out' && (
+            {(status === 'out' || guessOut) && (
               <Link href={`/connexion?suite=${encodeURIComponent(pathname)}`} className="ap-login">
                 Se connecter
               </Link>
