@@ -32,7 +32,17 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
       } else {
         const res = await action();
         if (res.error) {
-          setError(res.error.message || 'Adresse ou mot de passe incorrect.');
+          // Better Auth answers in English: show the French message instead.
+          const code = (res.error as { code?: string }).code ?? '';
+          setError(
+            /INVALID_EMAIL_OR_PASSWORD|USER_NOT_FOUND|INVALID_PASSWORD/.test(code)
+              ? 'Adresse e-mail ou mot de passe incorrect.'
+              : /TOO_MANY|RATE/.test(code)
+                ? 'Trop de tentatives. Réessayez dans quelques minutes.'
+                : /EMAIL_NOT_VERIFIED/.test(code)
+                  ? 'Confirmez d’abord votre adresse e-mail (lien reçu par mail).'
+                  : 'Adresse e-mail ou mot de passe incorrect.',
+          );
           return;
         }
       }
@@ -42,7 +52,7 @@ export function LoginForm({ onDone }: { onDone: () => void }) {
       }
       const me = await refresh();
       if (me) onDone();
-      else setError('Connexion refusée. Réessayez dans un instant.');
+      else setError('Connexion impossible pour le moment. Réessayez dans un instant.');
     } catch {
       setError('Connexion impossible. Vérifiez votre réseau et réessayez.');
     } finally {
