@@ -7,7 +7,7 @@ import { ObjectIllustration } from '../../../components/v3/ObjectIllustration';
 import './guides.css';
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Guides de panne : les vérifications avant de faire réparer',
+  title: 'Guides de panne : diagnostiquer avant de réparer',
   description: 'Écran noir, lave-linge qui fuit, iPhone qui ne charge plus, montre, vélo : les vérifications simples et sans risque avant de faire réparer.',
   path: '/guides',
 });

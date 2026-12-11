@@ -13,7 +13,17 @@ export const metadata: Metadata = buildMetadata({
 
 export default function ReparateursPage() {
   return (
-    <Suspense fallback={<Loader />}>
+    <Suspense
+      fallback={
+        // Server HTML: the list needs the browser (filters in the URL), so Google gets the heading
+        // and a sentence here, and visitors see them for the instant the list takes to load.
+        <div className="ap-page">
+          <h1>Les réparateurs vérifiés autour de vous</h1>
+          <p>Téléphones, ordinateurs, vélos, électroménager, chaussures et plus : comparez les avis et la zone de chaque réparateur, puis demandez un devis gratuit.</p>
+          <Loader />
+        </div>
+      }
+    >
       <RepairerDirectory />
     </Suspense>
   );

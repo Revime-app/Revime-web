@@ -12,7 +12,17 @@ export const metadata: Metadata = buildMetadata({
 
 export default function DemandesPage() {
   return (
-    <Suspense fallback={<Loader />}>
+    <Suspense
+      fallback={
+        // Server HTML: the list needs the browser (filters in the URL), so Google gets the heading
+        // and a sentence here, and visitors see them for the instant the list takes to load.
+        <div className="ap-page">
+          <h1>Demandes de réparation en cours</h1>
+          <p>Les objets que les particuliers veulent faire réparer en ce moment sur REVIME. Réparateur ? Proposez votre prix.</p>
+          <Loader />
+        </div>
+      }
+    >
       <DemandeBrowse />
     </Suspense>
   );

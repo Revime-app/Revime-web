@@ -17,7 +17,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const g = findGuide((await params).slug);
   if (!g) return buildMetadata({ title: 'Guide', path: '/guides', noindex: true });
-  return buildMetadata({ title: g.title.length > 60 ? g.title.split(' : ')[0]! : g.title, description: g.description, path: `/guides/${g.slug}` });
+  return buildMetadata({ title: g.title.length > 52 ? g.title.split(' : ')[0]! : g.title, description: g.description, path: `/guides/${g.slug}` });
 }
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
