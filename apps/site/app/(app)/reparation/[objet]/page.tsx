@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ objet: st
   const base = h1For(d.seo);
   const title = `${base} près de chez vous`;
   return buildMetadata({
-    title: title.length <= 60 ? title : base,
+    title: title.length <= 52 ? title : base,
     description:
       n > 0
         ? `${n} réparateur${n > 1 ? 's' : ''} vérifié${n > 1 ? 's' : ''} pour votre ${d.seo.object} sur REVIME. Publiez gratuitement, comparez les offres, payez à la validation.`
