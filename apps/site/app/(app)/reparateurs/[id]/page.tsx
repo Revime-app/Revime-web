@@ -7,6 +7,7 @@ import { IconPin, IconShieldCheck } from '../../../../components/app/icons';
 import { PageTitle, Stars, initials } from '../../../../components/app/ui';
 import { serverGet, serverGetStatus } from '../../../../lib/server-api';
 import { JsonLd, breadcrumbJsonLd, repairerJsonLd } from '../../../../lib/jsonld';
+import { repairerRole, specialityLinks } from '../../../../lib/repairer-seo';
 
 /** Rendered on the server (content in the first HTML for search engines), refreshed every 10 min. */
 export const revalidate = 600;
@@ -31,6 +32,7 @@ export default async function RepairerPage({ params }: { params: Promise<{ id: s
   }
   const reviewList = (await serverGet<ReviewDto[]>(`/repairers/${id}/reviews`)) ?? [];
   const r = profile.data as RepairerProfileDto & { specialities?: string[] };
+  const specs = await specialityLinks(r.specialities ?? []);
   const week = [1, 2, 3, 4, 5, 6, 0].map((d) => r.availability.find((a) => a.dayOfWeek === d)).filter(Boolean);
 
   return (
@@ -65,7 +67,10 @@ export default async function RepairerPage({ params }: { params: Promise<{ id: s
             )}
           </span>
           <div className="ap-profile__who">
-            <h1>{r.displayName}</h1>
+            <h1>
+              {r.displayName}
+              <span className="ap-profile__role">{repairerRole(r)}</span>
+            </h1>
             <Stars rating={r.rating} count={r.reviewCount} />
             <span className="ap-profile__line">
               {r.verifiedBadge && (
@@ -120,7 +125,8 @@ export default async function RepairerPage({ params }: { params: Promise<{ id: s
               {reviewList.map((rv) => (
                 <li key={rv.id}>
                   <div className="ap-reviews__head">
-                    <strong>{rv.authorName}</strong>
+                    {/* A client who closed his account stays a verified client: the review came from a paid repair. */}
+                    <strong>{/supprim/i.test(rv.authorName) ? 'Client vérifié' : rv.authorName}</strong>
                     <span className="ap-reviews__stars" aria-label={`${rv.rating} sur 5`}>
                       {'★'.repeat(rv.rating)}
                       <span>{'★'.repeat(5 - rv.rating)}</span>
@@ -135,13 +141,19 @@ export default async function RepairerPage({ params }: { params: Promise<{ id: s
         </div>
 
         <aside className="ap-stack">
-          {r.specialities && r.specialities.length > 0 && (
+          {specs.length > 0 && (
             <section className="ap-box">
               <h2>Spécialités</h2>
               <div className="ap-tags">
-                {r.specialities.map((s) => (
-                  <span key={s}>{s}</span>
-                ))}
+                {specs.map((s) =>
+                  s.href ? (
+                    <Link key={s.label} href={s.href} title={`Réparation ${s.label.toLowerCase()} : prix, pannes et réparateurs`}>
+                      {s.label}
+                    </Link>
+                  ) : (
+                    <span key={s.label}>{s.label}</span>
+                  ),
+                )}
               </div>
             </section>
           )}
