@@ -10,6 +10,8 @@ import { buildMetadata } from '../../../../lib/seo';
 import { cssUrl } from '../../../../lib/safe-url';
 import { EndCta, Faq, Ic } from '../../../../components/v3/ui';
 import { initials } from '../../../../components/app/ui';
+import { CATEGORY_HUGE } from '../../../../components/app/categories';
+import { ObjectIllustration, type IllustrationName } from '../../../../components/v3/ObjectIllustration';
 import './objet.css';
 
 /**
@@ -45,6 +47,42 @@ export async function generateMetadata({ params }: { params: Promise<{ objet: st
     noindex: !hasData(d),
   });
 }
+
+
+/** The hand-drawn object for the hero, when there is one for this page. */
+const ILLUSTRATION: Record<string, IllustrationName> = {
+  telephone: 'telephone',
+  tablette: 'telephone',
+  ordinateur: 'ordinateur',
+  electromenager: 'electromenager',
+  'petit-electromenager': 'electromenager',
+  'machine-a-laver': 'electromenager',
+  refrigerateur: 'electromenager',
+  velo: 'velo',
+  'velo-electrique': 'velo',
+  'trottinette-electrique': 'trottinette',
+  console: 'console',
+  montre: 'montre',
+  'montre-connectee': 'montre',
+  chaussures: 'chaussures',
+  maroquinerie: 'chaussures',
+};
+
+/** An icon that says what the breakdown is about, instead of the same spanner on every line. */
+const PANNE_ICONS: [RegExp, string][] = [
+  [/batterie|autonomie/i, 'BatteryLow'],
+  [/s.allume|charge|démarr|prise|alimentation|courant/i, 'Plug01'],
+  [/écran|image|affich|scintill/i, 'Tv01'],
+  [/son|bruit|haut-parleur|micro|grésill/i, 'Speaker01'],
+  [/clavier|touche|bouton|pavé|manette|joystick/i, 'Configuration01'],
+  [/donnée|sauvegard|fichier/i, 'CloudSavingDone01'],
+  [/lent|chauffe|surchauffe|plant/i, 'Cpu'],
+  [/fuite|eau|humid/i, 'InformationCircle'],
+  [/semelle|couture|talon|cuir|tissu|ourlet|fermeture/i, 'ShoppingBag01'],
+  [/frein|pneu|crevaison|chaîne|dérailleur|roue/i, 'Bicycle01'],
+  [/verre|pile|bracelet/i, 'SmartWatch01'],
+];
+const panneIcon = (p: string) => PANNE_ICONS.find(([re]) => re.test(p))?.[1] ?? 'Wrench01';
 
 export default async function ObjectPage({ params }: { params: Promise<{ objet: string }> }) {
   const { objet } = await params;
@@ -86,6 +124,21 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
     ],
   ];
 
+  const ill = ILLUSTRATION[seo.seoSlug];
+  const icon = CATEGORY_HUGE[seo.internalSlug] ?? 'Wrench01';
+  const publish = `/publier?categorie=${seo.internalSlug}`;
+  const guides = guidesFor(seo.seoSlug);
+  const trust: [string, string, string][] = [
+    n > 0
+      ? ['CheckmarkBadge01', `${n} réparateur${n > 1 ? 's' : ''} vérifié${n > 1 ? 's' : ''}`, 'identité et SIRET contrôlés']
+      : ['CheckmarkBadge01', 'Réparateurs vérifiés', 'identité et SIRET contrôlés'],
+    ['SecurityCheck', 'Paiement protégé', 'versé après votre validation'],
+    demandes.length > 0
+      ? ['Notification03', `${demandes.length} demande${demandes.length > 1 ? 's' : ''} en cours`, 'des offres arrivent chaque jour']
+      : ['Shield01', 'Litige étudié', 'par REVIME en cas de souci'],
+    ['Coins01', 'Gratuit', 'publier et comparer ne coûte rien'],
+  ];
+
   return (
     <div className="v3 v3-rep v3-objet">
       <JsonLd
@@ -104,53 +157,89 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
         ]}
       />
 
-      <section className="rep-hero">
-        <div className="in">
-          <nav className="crumb" aria-label="Fil d’Ariane">
-            <Link href="/">Accueil</Link>›<Link href="/reparation">Tout ce qu’on répare</Link>›<span>{category?.labelFr ?? seo.object}</span>
-          </nav>
-          <h1 className="rise" style={{ marginTop: 16 }}>{h1}</h1>
-          <p className="lead rise d1" style={{ maxWidth: 760 }}>{intro}</p>
-          <div className="row rise d2" style={{ gap: 12, marginTop: 20 }}>
-            <Link href={`/publier?categorie=${seo.internalSlug}`} className="btn btn-red">
-              Décrire ma panne<Ic n="ArrowRight01" s={20} />
-            </Link>
-            <Link href={`/reparateurs?categorie=${seo.internalSlug}`} className="btn btn-line">
-              Voir les réparateurs
-            </Link>
+      {/* Hero: the home's banner, so every object page reads as REVIME at first glance. */}
+      <section className="in ob-herowrap">
+        <div className="ob-hero">
+          <div className="ob-hero__text">
+            <nav className="ob-crumb" aria-label="Fil d’Ariane">
+              <Link href="/">Accueil</Link>
+              <span aria-hidden="true">›</span>
+              <Link href="/reparation">Tout ce qu’on répare</Link>
+              <span aria-hidden="true">›</span>
+              <span>{category?.labelFr ?? seo.object}</span>
+            </nav>
+            <h1 className="rise">{h1}</h1>
+            <p className="rise d1">{intro}</p>
+            <div className="ob-hero__cta rise d2">
+              <Link href={publish} className="btn btn-white">
+                Décrire ma panne<Ic n="ArrowRight01" s={20} />
+              </Link>
+              <Link href={`/reparateurs?categorie=${seo.internalSlug}`} className="ob-ghost">
+                Voir les réparateurs
+              </Link>
+            </div>
           </div>
-          <dl className="obj-facts rise d3">
-            <div><dt>Réparateurs vérifiés</dt><dd>{n}</dd></div>
-            <div><dt>Demandes en cours</dt><dd>{demandes.length}</dd></div>
-            <div><dt>Publier une demande</dt><dd>Gratuit</dd></div>
-            <div><dt>Paiement</dt><dd>À la validation</dd></div>
-          </dl>
+          <div className="ob-hero__art" aria-hidden="true">
+            <div className="ob-disc">
+              {ill ? (
+                <ObjectIllustration name={ill} className="ob-ill" />
+              ) : (
+                <span className="ob-bigicon"><Ic n={icon} s={88} /></span>
+              )}
+            </div>
+            <span className="ob-chip ob-chip--a">
+              <span className="ob-chip__ic"><Ic n="Notification03" s={18} /></span>
+              <span><strong>Nouvelle offre reçue</strong>Prix, délai et garantie</span>
+            </span>
+            <span className="ob-chip ob-chip--b">
+              <span className="ob-chip__ic ob-chip__ic--ok"><Ic n="CheckmarkBadge01" s={18} /></span>
+              <span><strong>Réparé et validé</strong>Le réparateur est payé</span>
+            </span>
+          </div>
         </div>
+        <ul className="ob-trust" aria-label="Les garanties REVIME">
+          {trust.map(([ic, t, sub]) => (
+            <li key={t}>
+              <span className="ob-sq"><Ic n={ic} s={22} /></span>
+              <span><strong>{t}</strong>{sub}</span>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {content && (
         <section className="in sec">
-          <div className="obj-split">
+          <div className="head">
             <div>
               <h2>Les pannes les plus fréquentes</h2>
-              <ul className="obj-pannes">
-                {content.pannes.map((p) => (
-                  <li key={p}><Ic n="Wrench01" s={18} />{p}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="card obj-tip">
-              <h3>Avant de publier</h3>
-              <p>{content.tip}</p>
-              <h3 style={{ marginTop: 16 }}>Où se fait la réparation</h3>
-              <p>{content.where}</p>
+              <p>Choisissez la vôtre : on part de là pour votre demande.</p>
             </div>
           </div>
+          <div className="ob-split">
+            <ul className="ob-pannes">
+              {content.pannes.map((p) => (
+                <li key={p}>
+                  <Link href={publish} className="lift">
+                    <span className="ob-sq"><Ic n={panneIcon(p)} s={22} /></span>
+                    <strong>{p}</strong>
+                    <span className="ob-go">Décrire cette panne<Ic n="ArrowRight01" s={16} /></span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <aside className="ob-tip">
+              <span className="ob-tip__ic"><Ic n="Idea01" s={22} /></span>
+              <h3>Avant de publier</h3>
+              <p>{content.tip}</p>
+              <h3>Où se fait la réparation</h3>
+              <p>{content.where}</p>
+            </aside>
+          </div>
           {children.length > 0 && (
-            <div className="row" style={{ gap: 8, marginTop: 24 }}>
-              <span className="muted" style={{ fontSize: 14 }}>Aussi dans cette catégorie :</span>
+            <div className="ob-children">
+              <span>Aussi dans cette catégorie</span>
               {children.map((c) => (
-                <Link key={c.id} href={`/publier?categorie=${c.slug}`} className="chip" style={{ fontSize: 13, padding: '7px 12px' }}>
+                <Link key={c.id} href={`/publier?categorie=${c.slug}`} className="chip">
                   {c.labelFr}
                 </Link>
               ))}
@@ -159,7 +248,7 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
         </section>
       )}
 
-      {n > 0 && (
+      {n > 0 ? (
         <div className="band-grey">
           <section className="in sec">
             <div className="head">
@@ -169,28 +258,41 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
               </div>
               <Link href={`/reparateurs?categorie=${seo.internalSlug}`} className="more">Tous les réparateurs<Ic n="ArrowRight01" s={18} /></Link>
             </div>
-            <ul className="obj-reps">
+            <ul className="ob-reps">
               {repairers.slice(0, 6).map((r) => (
                 <li key={r.userId}>
-                  <Link href={`/reparateurs/${r.userId}`} className="card lift">
+                  <Link href={`/reparateurs/${r.userId}`} className="lift">
                     {r.avatarUrl ? (
                       <span className="av" style={{ backgroundImage: cssUrl(r.avatarUrl) }} />
                     ) : (
                       <span className="av v3-avini">{initials(r.displayName)}</span>
                     )}
-                    <span>
+                    <span className="ob-reps__txt">
                       <strong>{r.displayName}</strong>
-                      <span className="grey">
-                        {r.serviceAreaLabel ?? 'Zone non précisée'}
-                        {r.rating !== null && r.reviewCount > 0 && ` · ★ ${r.rating.toFixed(1).replace('.', ',')} (${r.reviewCount} avis)`}
-                      </span>
+                      <span>{r.serviceAreaLabel ?? 'Zone non précisée'}</span>
                     </span>
+                    {r.rating !== null && r.reviewCount > 0 ? (
+                      <span className="ob-rate"><Ic n="Star" s={14} />{r.rating.toFixed(1).replace('.', ',')}<em>({r.reviewCount})</em></span>
+                    ) : (
+                      <span className="ob-new">Vérifié</span>
+                    )}
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
         </div>
+      ) : (
+        <section className="in ob-join">
+          <div>
+            <span className="ob-sq ob-sq--navy"><Ic n={icon} s={24} /></span>
+            <h2>Vous êtes réparateur {deObj(seo.object)} ?</h2>
+            <p>Rejoignez REVIME : recevez les demandes de votre zone, faites vos offres, et soyez payé dès que le client valide.</p>
+          </div>
+          <Link href="/devenir-reparateur" className="btn btn-white">
+            Devenir réparateur<Ic n="ArrowRight01" s={20} />
+          </Link>
+        </section>
       )}
 
       {demandes.length > 0 && (
@@ -204,27 +306,35 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
             </div>
             <Link href="/demandes" className="more">Toutes les demandes<Ic n="ArrowRight01" s={18} /></Link>
           </div>
-          <ul className="obj-dem">
+          <ul className="ob-dem">
             {demandes.slice(0, 6).map((x) => (
-              <li key={x.id} className="card">
+              <li key={x.id}>
+                <span className="ob-sq"><Ic n={icon} s={22} /></span>
                 <strong>{x.title}</strong>
-                <span className="grey">{x.locationLabel}</span>
-                <span className="pill pill-white">{x.budgetCents ? `Budget ${euros(x.budgetCents)}` : 'Offres libres'}</span>
+                <span className="ob-dem__loc"><Ic n="Location01" s={15} />{x.locationLabel}</span>
+                <span className="ob-dem__bud">{x.budgetCents ? `Budget ${euros(x.budgetCents)}` : 'Offres libres'}</span>
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {guidesFor(seo.seoSlug).length > 0 && (
+      {guides.length > 0 && (
         <section className="in sec">
-          <h2>Avant d’appeler : nos guides</h2>
-          <ul className="obj-guides">
-            {guidesFor(seo.seoSlug).map((g) => (
+          <div className="head">
+            <div>
+              <h2>Avant d’appeler : nos guides</h2>
+              <p>Quelques vérifications simples, écrites par des réparateurs.</p>
+            </div>
+            <Link href="/guides" className="more">Tous les guides<Ic n="ArrowRight01" s={18} /></Link>
+          </div>
+          <ul className="ob-guides">
+            {guides.map((g) => (
               <li key={g.slug}>
-                <Link href={`/guides/${g.slug}`} className="card lift">
+                <Link href={`/guides/${g.slug}`} className="lift">
+                  <span className="ob-guides__tag"><Ic n="Clock01" s={14} />{g.minutes} min de lecture</span>
                   <strong>{g.title}</strong>
-                  <span className="grey">{g.minutes} min de lecture</span>
+                  <span className="ob-go">Lire le guide<Ic n="ArrowRight01" s={16} /></span>
                 </Link>
               </li>
             ))}
@@ -232,29 +342,46 @@ export default async function ObjectPage({ params }: { params: Promise<{ objet: 
         </section>
       )}
 
-      <section className="in sec">
-        <h2>Comment ça marche</h2>
-        <ol className="obj-steps">
-          <li><strong>Décrivez la panne</strong><span>Quelques photos et deux phrases, gratuitement.</span></li>
-          <li><strong>Comparez les offres</strong><span>Prix, délai, garantie et avis de chaque réparateur.</span></li>
-          <li><strong>Payez, puis validez</strong><span>L’argent est bloqué par REVIME et versé au réparateur seulement quand vous validez.</span></li>
-        </ol>
-      </section>
+      <div className="band-grey">
+        <section className="in sec">
+          <h2>Comment ça marche</h2>
+          <ol className="ob-steps">
+            <li>
+              <span className="ob-step__n">1</span>
+              <strong>Décrivez la panne</strong>
+              <span>Quelques photos et deux phrases, gratuitement.</span>
+            </li>
+            <li>
+              <span className="ob-step__n">2</span>
+              <strong>Comparez les offres</strong>
+              <span>Prix, délai, garantie et avis de chaque réparateur.</span>
+            </li>
+            <li>
+              <span className="ob-step__n">3</span>
+              <strong>Payez, puis validez</strong>
+              <span>L’argent est bloqué par REVIME et versé au réparateur seulement quand vous validez.</span>
+            </li>
+          </ol>
+        </section>
+      </div>
 
       <Faq items={faq} />
 
-      <section className="in sec">
-        <h2 style={{ fontSize: 22 }}>Autres réparations</h2>
-        <div className="row" style={{ gap: 8, marginTop: 14 }}>
+      <section className="in sec ob-others">
+        <h2>Autres réparations</h2>
+        <ul>
           {others.map((c) => (
-            <Link key={c.seoSlug} href={`/reparation/${c.seoSlug}`} className="chip" style={{ fontSize: 14, padding: '8px 14px' }}>
-              {c.titleWord ?? 'Réparation'} {deObj(c.object)}
-            </Link>
+            <li key={c.seoSlug}>
+              <Link href={`/reparation/${c.seoSlug}`} className="lift">
+                <span className="ob-sq"><Ic n={CATEGORY_HUGE[c.internalSlug] ?? 'Wrench01'} s={22} /></span>
+                <span>{c.titleWord ?? 'Réparation'} {deObj(c.object)}</span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <EndCta title={`Votre ${seo.object} est en panne ?`} sub="Publiez votre demande en deux minutes. C’est gratuit et sans engagement." label="Décrire ma panne" href={`/publier?categorie=${seo.internalSlug}`} />
+      <EndCta title={`Votre ${seo.object} est en panne ?`} sub="Publiez votre demande en deux minutes. C’est gratuit et sans engagement." label="Décrire ma panne" href={publish} />
     </div>
   );
 }

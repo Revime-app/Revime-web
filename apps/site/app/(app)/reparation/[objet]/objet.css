@@ -1,31 +1,145 @@
-.v3-objet .obj-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0 0;max-width:900px}
-.v3-objet .obj-facts div{background:#fff;border:1px solid #eceef2;border-radius:16px;padding:14px 16px}
-.v3-objet .obj-facts dt{font-size:13px;color:#4b5161}
-.v3-objet .obj-facts dd{margin:4px 0 0;font-size:22px;font-weight:700;color:#010524}
-.v3-objet .obj-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}
-.v3-objet .obj-pannes{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
-.v3-objet .obj-pannes li{display:flex;gap:10px;align-items:center;font-size:16px;padding:12px 14px;border:1px solid #eceef2;border-radius:14px;background:#fff}
-.v3-objet .obj-pannes svg{color:#ff1f4b;flex:none}
-.v3-objet .obj-tip{padding:22px}
-.v3-objet .obj-tip h3{font-size:16px}
-.v3-objet .obj-tip p{margin-top:6px;color:#4b5161;font-size:15px;line-height:1.5}
-.v3-objet .obj-reps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.v3-objet .obj-reps a{display:flex;gap:12px;align-items:center;padding:16px;text-decoration:none;color:inherit;background:#fff}
-.v3-objet .obj-reps .av{flex:none;width:52px;height:52px;border-radius:50%;background-size:cover;background-position:center}
-.v3-objet .obj-reps span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.v3-objet .obj-reps .grey{font-size:14px}
-.v3-objet .obj-dem{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.v3-objet .obj-dem li{display:flex;flex-direction:column;gap:6px;padding:16px;align-items:flex-start}
-.v3-objet .obj-dem .pill{font-size:12px;padding:4px 10px;border:1px solid #e6e7eb}
-.v3-objet .obj-steps{list-style:none;counter-reset:s;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.v3-objet .obj-steps li{counter-increment:s;display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid #eceef2;border-radius:18px;background:#fff}
-.v3-objet .obj-steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:#ffe3e8;color:#bd0e26;font-weight:700;display:grid;place-items:center}
-.v3-objet .obj-steps span{color:#4b5161;font-size:15px;line-height:1.45}
-@media (max-width:860px){
-  .v3-objet .obj-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .v3-objet .obj-split,.v3-objet .obj-reps,.v3-objet .obj-dem,.v3-objet .obj-steps{grid-template-columns:1fr}
+/* Pages « Réparation de … » : même bandeau que l'accueil, puis des sections aérées en tuiles.
+   Couleurs de la charte : Rouge Punch #f61b39, Bleu Ink #25324f, Bleu prusse #010524. */
+
+/* ---------- Bandeau ---------- */
+.v3-objet .ob-herowrap{padding-top:20px}
+.v3-objet .ob-hero{position:relative;border-radius:32px;overflow:hidden;background:#010524 url('/illustrations/home-hero-banner.webp') center/cover no-repeat;color:#fff;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);min-height:440px}
+.v3-objet .ob-hero__text{padding:44px 0 92px 64px;display:flex;flex-direction:column;gap:18px;position:relative;z-index:1}
+.v3-objet .ob-crumb{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:#ffd5dc}
+.v3-objet .ob-crumb a{color:#ffe9ec;text-decoration:none}
+.v3-objet .ob-crumb a:hover{text-decoration:underline}
+.v3-objet .ob-hero h1{margin:8px 0 0;color:#fff;font-size:clamp(34px,3.7vw,52px);line-height:1.06;letter-spacing:-.035em;max-width:520px}
+.v3-objet .ob-hero p{margin:0;color:#ffe9ec;font-size:18px;line-height:1.5;max-width:540px}
+.v3-objet .ob-hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:6px}
+.v3-objet .ob-ghost{display:inline-flex;align-items:center;font-weight:700;font-size:16px;color:#fff;text-decoration:none;padding:13px 20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55)}
+.v3-objet .ob-ghost:hover{background:rgba(255,255,255,.1)}
+.v3-objet .ob-hero__art{position:relative;display:grid;place-items:center;padding:40px 40px 100px}
+.v3-objet .ob-disc{width:min(340px,100%);aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 30px 60px rgba(1,5,36,.22)}
+.v3-objet .ob-ill{width:86%;height:auto}
+.v3-objet .ob-bigicon{width:150px;height:150px;border-radius:40px;background:#feedf0;color:#bd0e26;display:grid;place-items:center}
+.v3-objet .ob-chip{position:absolute;display:flex;gap:10px;align-items:center;background:#fff;color:#010524;border-radius:16px;padding:10px 14px;box-shadow:0 14px 34px rgba(1,5,36,.18);font-size:13px;line-height:1.3;color:#6b7280}
+.v3-objet .ob-chip strong{display:block;font-size:14px;color:#010524}
+.v3-objet .ob-chip--a{left:0;top:56px}
+.v3-objet .ob-chip--b{right:28px;bottom:112px}
+.v3-objet .ob-chip__ic{width:34px;height:34px;border-radius:10px;background:#feedf0;color:#bd0e26;display:grid;place-items:center;flex:none}
+.v3-objet .ob-chip__ic--ok{background:#e9f6ee;color:#146c3a}
+
+/* Bandeau des garanties, posé à cheval sur le bas du bandeau */
+.v3-objet .ob-trust{position:relative;z-index:2;list-style:none;margin:-56px 32px 0;padding:22px 26px;background:#fff;border:1px solid #eceef2;border-radius:24px;box-shadow:0 20px 44px rgba(1,5,36,.08);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.v3-objet .ob-trust li{display:flex;gap:12px;align-items:center;font-size:14px;color:#4b5161;line-height:1.35}
+.v3-objet .ob-trust strong{display:block;font-size:16px;color:#010524}
+
+/* Carré d'icône commun */
+.v3-objet .ob-sq{flex:none;width:44px;height:44px;border-radius:14px;background:#feedf0;color:#bd0e26;display:grid;place-items:center}
+.v3-objet .ob-sq--navy{background:rgba(255,255,255,.14);color:#fff}
+.v3-objet .ob-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#bd0e26}
+
+/* ---------- Pannes ---------- */
+.v3-objet .ob-split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.v3-objet .ob-pannes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.v3-objet .ob-pannes a{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px;border:1px solid #eceef2;border-radius:20px;background:#fff;text-decoration:none;color:#010524}
+.v3-objet .ob-pannes strong{font-size:17px;line-height:1.3}
+.v3-objet .ob-pannes li:last-child:nth-child(odd){grid-column:span 2}
+.v3-objet .ob-pannes .ob-go{margin-top:auto}
+.v3-objet .ob-tip{position:sticky;top:96px;background:#25324f;color:#fff;border-radius:24px;padding:26px}
+.v3-objet .ob-tip__ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.14);display:grid;place-items:center;margin-bottom:14px}
+.v3-objet .ob-tip h3{font-size:17px;color:#fff;margin:0}
+.v3-objet .ob-tip h3 + p{margin:6px 0 18px;color:#dfe4f1;font-size:15px;line-height:1.55}
+.v3-objet .ob-tip p:last-child{margin-bottom:0}
+.v3-objet .ob-children{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
+.v3-objet .ob-children > span{font-size:14px;color:#6b7280;margin-right:4px}
+
+/* ---------- Réparateurs ---------- */
+.v3-objet .ob-reps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v3-objet .ob-reps a{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:20px;background:#fff;border:1px solid #eceef2;text-decoration:none;color:#010524}
+.v3-objet .ob-reps .av{flex:none;width:56px;height:56px;border-radius:50%;background-size:cover;background-position:center}
+.v3-objet .ob-reps__txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.v3-objet .ob-reps__txt strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-objet .ob-reps__txt span{font-size:14px;color:#6b7280}
+.v3-objet .ob-rate{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:14px;color:#010524}
+.v3-objet .ob-rate svg{color:#f5a300}
+.v3-objet .ob-rate em{font-style:normal;font-weight:500;color:#6b7280}
+.v3-objet .ob-new{font-size:12px;font-weight:700;color:#146c3a;background:#e9f6ee;border-radius:999px;padding:4px 10px}
+
+/* Pas encore de réparateur : on recrute */
+.v3-objet .ob-join{margin-top:8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:28px;background:#25324f;color:#fff;border-radius:28px;padding:34px 40px;box-sizing:border-box;max-width:calc(1360px - 64px)}
+.v3-objet .ob-join > div{display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:6px;align-items:center}
+.v3-objet .ob-join .ob-sq{grid-row:span 2}
+.v3-objet .ob-join h2{color:#fff;font-size:26px}
+.v3-objet .ob-join p{margin:0;color:#dfe4f1;font-size:16px;line-height:1.5;max-width:640px}
+
+/* ---------- Demandes ---------- */
+.v3-objet .ob-dem{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v3-objet .ob-dem li{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;border-radius:20px;background:#fff;border:1px solid #eceef2}
+.v3-objet .ob-dem strong{font-size:17px;line-height:1.3}
+.v3-objet .ob-dem__loc{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#6b7280}
+.v3-objet .ob-dem__bud{margin-top:4px;font-size:13px;font-weight:700;color:#25324f;background:#eef0f6;border-radius:999px;padding:5px 12px}
+
+/* ---------- Guides ---------- */
+.v3-objet .ob-guides{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.v3-objet .ob-guides a{height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;border-radius:20px;background:#fff;border:1px solid #eceef2;text-decoration:none;color:#010524}
+.v3-objet .ob-guides strong{font-size:18px;line-height:1.3}
+.v3-objet .ob-guides .ob-go{margin-top:auto}
+.v3-objet .ob-guides__tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#25324f;background:#eef0f6;border-radius:999px;padding:5px 10px}
+
+/* ---------- Comment ça marche ---------- */
+.v3-objet .ob-steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;position:relative}
+.v3-objet .ob-steps::before{content:'';position:absolute;top:26px;left:26px;right:calc(33% - 26px);border-top:2px dashed #f9b7c2}
+.v3-objet .ob-steps li{position:relative;display:flex;flex-direction:column;gap:8px}
+.v3-objet .ob-step__n{width:52px;height:52px;border-radius:50%;background:#f61b39;color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center;box-shadow:0 0 0 8px #f6f7fa;margin-bottom:8px}
+.v3-objet .ob-steps strong{font-size:19px}
+.v3-objet .ob-steps li > span:last-child{color:#4b5161;font-size:15px;line-height:1.5;max-width:330px}
+
+/* ---------- Autres réparations ---------- */
+.v3-objet .ob-others h2{font-size:28px}
+.v3-objet .ob-others ul{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.v3-objet .ob-others a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid #eceef2;background:#fff;text-decoration:none;color:#010524;font-weight:600;font-size:15px;line-height:1.3}
+.v3-objet .ob-others .ob-sq{width:38px;height:38px;border-radius:12px}
+
+/* ---------- Tablette ---------- */
+@media (max-width:1100px){
+  .v3-objet .ob-hero__text{padding:36px 0 84px 40px}
+  .v3-objet .ob-trust{grid-template-columns:repeat(2,minmax(0,1fr));margin:-48px 20px 0}
+  .v3-objet .ob-others ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .v3-objet .ob-reps,.v3-objet .ob-dem,.v3-objet .ob-guides{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.v3-objet .obj-guides{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.v3-objet .obj-guides a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;text-decoration:none;color:#010524;background:#fff}
-.v3-objet .obj-guides .grey{font-size:13px}
-@media (max-width:860px){.v3-objet .obj-guides{grid-template-columns:1fr}}
+
+/* ---------- Mobile ---------- */
+@media (max-width:860px){
+  .v3-objet .ob-herowrap{padding-top:12px}
+  .v3-objet .ob-hero{grid-template-columns:1fr;min-height:0;border-radius:24px;background-position:22% center}
+  .v3-objet .ob-hero__text{padding:24px 20px 76px;gap:14px}
+  .v3-objet .ob-hero h1{font-size:32px;max-width:none}
+  .v3-objet .ob-hero p{font-size:16px}
+  .v3-objet .ob-hero__art{display:none}
+  .v3-objet .ob-trust{margin:-48px 12px 0;padding:16px;gap:14px}
+  .v3-objet .ob-trust li{font-size:0;gap:10px}
+  .v3-objet .ob-trust strong{font-size:14px;line-height:1.25}
+  .v3-objet .ob-trust .ob-sq{width:36px;height:36px;border-radius:12px}
+  .v3-objet .ob-split{grid-template-columns:1fr}
+  .v3-objet .ob-tip{position:static}
+  .v3-objet .ob-pannes{grid-template-columns:1fr}
+  .v3-objet .ob-pannes li:last-child:nth-child(odd){grid-column:auto}
+  .v3-objet .ob-pannes a{flex-direction:row;align-items:center;flex-wrap:wrap;padding:14px 16px;gap:12px}
+  .v3-objet .ob-pannes strong{flex:1;font-size:16px}
+  .v3-objet .ob-pannes .ob-go{display:none}
+  .v3-objet .ob-reps,.v3-objet .ob-dem,.v3-objet .ob-guides{grid-template-columns:1fr}
+  .v3-objet .ob-join{flex-direction:column;align-items:flex-start;padding:24px 20px;margin-left:16px;margin-right:16px;max-width:none}
+  .v3-objet .ob-join h2{font-size:22px}
+  .v3-objet .ob-join > div{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+  .v3-objet .ob-steps{grid-template-columns:1fr;gap:20px}
+  .v3-objet .ob-steps::before{top:26px;bottom:26px;left:25px;right:auto;border-top:0;border-left:2px dashed #f9b7c2}
+  .v3-objet .ob-steps li{display:grid;grid-template-columns:52px 1fr;column-gap:16px;row-gap:2px}
+  .v3-objet .ob-step__n{grid-row:span 2;margin:0}
+  .v3-objet .ob-others ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .v3-objet .ob-others a{font-size:14px;padding:10px 12px}
+}
+@media (max-width:520px){
+  .v3-objet .ob-trust{grid-template-columns:1fr 1fr}
+  .v3-objet .ob-others ul{grid-template-columns:1fr}
+}
+
+/* Bandeau de fin : couleurs de la charte en aplats (l'image de l'accueil se déformait à ce format).
+   Limité à ces pages. */
+.v3-objet .endcta{background:linear-gradient(112deg,#f61b39 0 18%,transparent 18.15%),linear-gradient(112deg,#25324f 0 34%,#141d3a 34.15% 52%,#010524 52.15%)}
+@media (max-width:700px){.v3-objet .endcta{background:#25324f}}
