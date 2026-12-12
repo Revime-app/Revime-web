@@ -196,9 +196,20 @@ export default function ProfilPage() {
 
         <h2 style={{ fontSize: 24, margin: '26px 0 14px' }}>Raccourcis</h2>
         <nav className={pro ? 'shg shg4 v3-stagger' : 'shg v3-stagger'} aria-label="Raccourcis">
-          {(pro ? PRO_LINKS : ACCOUNT_LINKS)
-            .filter((l) => l.href !== '/profil')
-            .map(({ href, label, sub, icon: Icon }) => (
+          {(pro
+            ? PRO_LINKS
+            : // Six cases, comme l'onglet Profil de l'appli : « Mon profil » mène au profil public
+              // (réparateur) ou aux informations personnelles (client), avec le même sous-titre.
+              ACCOUNT_LINKS.map((l) =>
+                l.href === '/profil'
+                  ? {
+                      ...l,
+                      href: me.profile.repairerEnabled ? '/profil-pro' : '/parametres/personnel',
+                      sub: me.profile.repairerEnabled && !me.repairer?.bio ? 'Ajoutez une description' : 'Informations personnelles',
+                    }
+                  : l,
+              )
+          ).map(({ href, label, sub, icon: Icon }) => (
               <Link key={href} href={href} className="sh card lift">
                 <span className={pro ? 'sq sq-navysoft' : 'sq'}>
                   <Icon size={24} />
