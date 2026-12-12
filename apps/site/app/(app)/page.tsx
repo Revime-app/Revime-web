@@ -77,7 +77,7 @@ export default function HomePage() {
           <div className="hm-hero__text">
             <HomePersonal slot="greeting" />
             <h1 className="hm-rise">
-              Un objet cassé ?<br />
+              Un objet cassé&nbsp;?<br />
               Trouvez le réparateur qu’il vous faut.
             </h1>
             <p className="hm-rise hm-d1">Publiez une demande gratuite. Les réparateurs près de chez vous vous envoient leurs offres.</p>
@@ -189,9 +189,8 @@ export default function HomePage() {
           </div>
           <span className="hm-badge"><Huge name="CheckmarkBadge01" size={16} /> Professionnel vérifié</span>
           <dl>
-            <dt>Réparation (écran iPhone 13)</dt><dd>100,00 €</dd>
-            <dt>Protection REVIME</dt><dd>7,40 €</dd>
-            <dt className="hm-offer__total">Total</dt><dd className="hm-offer__total">107,40 €</dd>
+            <dt>Réparation</dt><dd>Écran iPhone 13</dd>
+            <dt className="hm-offer__total">Prix total, frais compris</dt><dd className="hm-offer__total">107,40 €</dd>
             <dt>Délai</dt><dd>2 jours</dd>
             <dt>Garantie</dt><dd>6 mois</dd>
             <dt>Rétractation</dt><dd>14 jours*</dd>
@@ -405,7 +404,7 @@ export default function HomePage() {
       <section className="hm-in hm-sec hm-endwrap">
         <div className="hm-end">
           <h2>
-            Un objet cassé ?<br />
+            Un objet cassé&nbsp;?<br />
             On s’en occupe.
           </h2>
           <p>Votre demande en 2 minutes, c’est gratuit.</p>

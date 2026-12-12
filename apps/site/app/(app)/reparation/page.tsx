@@ -116,7 +116,7 @@ export default function ReparationHub() {
       </section>
 
       <section className="in" style={{ paddingBottom: 48 }}>
-        <ul className="trust card" style={{ listStyle: 'none', margin: 0, padding: '22px 26px' }}>
+        <ul className="trust card hub-trust" style={{ listStyle: 'none', margin: 0, padding: '22px 26px' }}>
           {trust.map(([n, t, d]) => (
             <li key={t}>
               <span className="sq"><Ic n={n!} s={22} /></span>

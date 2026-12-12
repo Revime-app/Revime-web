@@ -40,7 +40,7 @@ const U2 = (
   <div className="ui" aria-hidden="true">
     <div className="row" style={{ justifyContent: 'space-between' }}>
       <strong>Demandes près de vous</strong>
-      <span className="pill pill-green" style={{ fontSize: 12 }}><i className="dot" />En direct</span>
+      <span className="pill pill-green" style={{ fontSize: 12 }}><i className="dot" />Aperçu</span>
     </div>
     <div className="fl">
       {FEED.map(([img, t, d]) => (

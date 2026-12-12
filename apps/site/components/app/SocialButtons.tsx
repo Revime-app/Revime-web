@@ -8,7 +8,8 @@ import { authClient } from '../../lib/client/auth';
  * The app signs in natively with an id token; the web needs the redirect flow, which the API only
  * serves once each provider is set up for the site's address (Google: the redirect URI in the
  * Google Cloud console; Apple: a Services ID and its secret). Until a provider's flag is set at build
- * time, its button stays and says so plainly instead of failing.
+ * time, its button is not shown: a button that only answers « bientôt » costs trust at sign-in.
+ * With neither provider ready, the block (and its « OU ») disappears.
  */
 const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === '1';
 const APPLE = process.env.NEXT_PUBLIC_APPLE_SIGNIN === '1';
@@ -37,24 +38,24 @@ export function SocialButtons({ next }: { next: string }) {
 
   async function go(provider: 'google' | 'apple') {
     setError(null);
-    const ready = provider === 'google' ? GOOGLE : APPLE;
-    const name = provider === 'google' ? 'Google' : 'Apple';
-    if (!ready) {
-      setError(`La connexion avec ${name} arrive bientôt sur le site. En attendant, utilisez votre e-mail ou l’appli REVIME.`);
-      return;
-    }
     const res = await authClient.signIn.social({ provider, callbackURL: next, newUserCallbackURL: '/verification' });
     if (res?.error) setError('Ce mode de connexion n’est pas disponible pour le moment.');
   }
 
+  if (!GOOGLE && !APPLE) return null;
+
   return (
     <div className="ap-social ap-social--v2">
-      <button type="button" className="ap-socialbtn ap-socialbtn--apple" onClick={() => void go('apple')}>
-        <AppleMark /> Continuer avec Apple
-      </button>
-      <button type="button" className="ap-socialbtn" onClick={() => void go('google')}>
-        <GoogleMark /> Continuer avec Google
-      </button>
+      {APPLE && (
+        <button type="button" className="ap-socialbtn ap-socialbtn--apple" onClick={() => void go('apple')}>
+          <AppleMark /> Continuer avec Apple
+        </button>
+      )}
+      {GOOGLE && (
+        <button type="button" className="ap-socialbtn" onClick={() => void go('google')}>
+          <GoogleMark /> Continuer avec Google
+        </button>
+      )}
       {error && (
         <p className="ap-error" role="alert">
           {error}

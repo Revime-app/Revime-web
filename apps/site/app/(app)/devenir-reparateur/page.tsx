@@ -52,7 +52,7 @@ export default function DevenirReparateur() {
               <div className="dcard feed">
                 <div className="row" style={{ justifyContent: 'space-between' }}>
                   <strong>Demandes près de vous</strong>
-                  <span className="pill pill-green" style={{ fontSize: 12 }}><i className="dot" />En direct</span>
+                  <span className="pill pill-green" style={{ fontSize: 12 }}><i className="dot" />Aperçu</span>
                 </div>
                 {FEED.map(([img, t, d, w], i) => (
                   <div key={t} className="fi" style={{ animationDelay: `${0.3 + i * 0.5}s` }}>
