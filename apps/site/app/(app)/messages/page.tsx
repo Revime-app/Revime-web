@@ -19,6 +19,7 @@ import { api, ApiError, errorMessage } from '../../../lib/client/api';
 import { useRequireSession, useSession } from '../../../lib/client/session';
 import { IconArrowLeft, IconCamera, IconMessage, IconShieldCheck } from '../../../components/app/icons';
 import { Loader, euroFmt, initials } from '../../../components/app/ui';
+import { DisputeSpace } from '../../../components/app/DisputeSpace';
 import { safeHref, cssUrl } from '../../../lib/safe-url';
 
 /**
@@ -149,6 +150,8 @@ function Thread({ id, messagingEnabled, avatarUrl }: { id: string; messagingEnab
   const [menu, setMenu] = useState<'closed' | 'open' | 'report'>('closed');
   const [notice, setNotice] = useState<string | null>(null);
   const [acting, setActing] = useState(false);
+  // As in the app: once an order dispute exists, « Conversation » and « Litige » tabs (14/12/2026).
+  const [tab, setTab] = useState<'conversation' | 'litige'>('conversation');
   const end = useRef<HTMLDivElement>(null);
   const count = thread.data?.messages.length ?? 0;
   const readFor = useRef<string | null>(null);
@@ -287,6 +290,22 @@ function Thread({ id, messagingEnabled, avatarUrl }: { id: string; messagingEnab
           )}
         </div>
       </header>
+      {t.dispute && (
+        <div className="ap-thread__tabs" role="tablist" aria-label="Conversation ou litige">
+          <button type="button" role="tab" aria-selected={tab === 'conversation'} onClick={() => setTab('conversation')}>
+            Conversation
+          </button>
+          <button type="button" role="tab" aria-selected={tab === 'litige'} data-litige onClick={() => setTab('litige')}>
+            Litige{t.dispute.unread && <span className="ap-thread__tabdot" aria-label="non lu" />}
+          </button>
+        </div>
+      )}
+      {t.dispute && tab === 'litige' ? (
+        <div className="ap-thread__dispute">
+          <DisputeSpace commandeId={t.dispute.commandeId} otherSide={t.counterpartIsRepairer ? 'Le réparateur' : 'Le client'} />
+        </div>
+      ) : (
+      <>
       {notice && <p className="ap-published" role="status">{notice}</p>}
       {error && blocked && <p className="ap-error" role="alert">{error}</p>}
 
@@ -377,6 +396,8 @@ function Thread({ id, messagingEnabled, avatarUrl }: { id: string; messagingEnab
             </button>
           </div>
         </form>
+      )}
+      </>
       )}
     </section>
   );

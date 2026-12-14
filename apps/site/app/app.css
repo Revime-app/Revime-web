@@ -7053,3 +7053,44 @@ button.ap-back {
 .ap-tags a:hover {
   text-decoration: underline;
 }
+
+/* Conversation / Litige tabs in a thread (14/12/2026), as in the app. */
+.ap-thread__tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+}
+.ap-thread__tabs button {
+  flex: 1;
+  padding: 12px 8px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ap-thread__tabs button[aria-selected='true'] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.ap-thread__tabs button[data-litige][aria-selected='true'] {
+  color: #e02d3c;
+  border-bottom-color: #e02d3c;
+}
+.ap-thread__tabdot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e02d3c;
+}
+.ap-thread__dispute {
+  padding: 16px;
+  overflow-y: auto;
+}

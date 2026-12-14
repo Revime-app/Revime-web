@@ -6,7 +6,6 @@ import {
   CANCELLATION_REASON_LABEL,
   STEP_LABEL,
   cancellationPolicy,
-  deriveDisputeTimeline,
   disputePolicy,
   repairStatus,
   canAdvance,
@@ -24,6 +23,7 @@ import { SuccessMark } from '../../../../../components/app/SuccessMark';
 import { IconShieldCheck, IconStar } from '../../../../../components/app/icons';
 import { Loader, PageTitle, euroFmt } from '../../../../../components/app/ui';
 import { CommandeDelivery } from '../../../../../components/app/CommandeDelivery';
+import { OrderTimeline } from '../../../../../components/app/OrderTimeline';
 
 /**
  * One réparation, as both parties see it (the app's `commande/[id]`): the steps, the money, and
@@ -144,8 +144,6 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
   const fiscalOnly =
     held && connect.data?.transfersActive === true && me.repairer?.kind === 'INDIVIDUAL' && me.repairer.fiscalCompleted !== true;
 
-  const timeline = deriveDisputeTimeline(c);
-
   let headline: string;
   if (c.status === 'REFUNDED') headline = 'Remboursée';
   else if (c.disputeOpen) headline = 'Litige en cours : REVIME examine la situation';
@@ -243,23 +241,7 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
             {error && <p className="ap-error" role="alert">{error}</p>}
           </section>
 
-          <section className="ap-box" aria-labelledby="h-steps">
-            <h2 id="h-steps">Les étapes</h2>
-            {/* The app's timeline (`deriveDisputeTimeline`): each step with its date and, where it
-                says one, a line under it (« Paiement en attente », the dispute's branch…). */}
-            <ol className="ap-timeline">
-              {timeline.mainSteps.map((r) => (
-                <li key={r.key} data-state={r.state === 'done' ? 'done' : r.state === 'current' ? 'now' : 'next'}>
-                  <span className="ap-timeline__dot" aria-hidden="true" />
-                  <span className="ap-timeline__txt">
-                    <span>{r.label}</span>
-                    {r.sub && <small>{r.sub}</small>}
-                  </span>
-                  {r.date && <time className="ap-timeline__date">{r.date}</time>}
-                </li>
-              ))}
-            </ol>
-          </section>
+          <OrderTimeline c={c} />
 
           <CommandeDelivery c={c} role={role} quoting={Boolean(me?.shippingQuotesEnabled)} onChange={res.reload} />
 

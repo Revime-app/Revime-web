@@ -1,0 +1,196 @@
+/* « Suivi de la commande » (OrderTimeline.tsx), drawn like the app's CommandeTimelineCard. Scoped to .ot. */
+.ot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.ot-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+}
+.ot-badge {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+.ot-badge--solid {
+  background: var(--ink);
+  color: #fff;
+}
+.ot-badge--solid[data-open] {
+  background: #c1121f;
+  border-color: #c1121f;
+}
+
+.ot-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ot-row {
+  position: relative;
+  padding: 0 0 22px 32px;
+  min-height: 22px;
+}
+.ot-row:last-child {
+  padding-bottom: 0;
+}
+/* The line down to the next step. */
+.ot-row:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 2px;
+  width: 2px;
+  background: var(--line);
+}
+.ot-row[data-state='done']::after {
+  background: var(--green);
+}
+.ot-dot {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+.ot-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ot-txt strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.ot-txt small,
+.ot-txt time {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Main track states */
+.ot-row[data-state='done'] .ot-dot {
+  border-color: var(--green);
+  background: var(--green);
+}
+.ot-row[data-state='current'] .ot-dot {
+  border-color: #f79009;
+  box-shadow: inset 0 0 0 3px #fff;
+  background: #f79009;
+}
+.ot-row[data-state='current'] .ot-txt strong {
+  color: #f79009;
+}
+.ot-row[data-state='future'] .ot-txt strong {
+  color: var(--muted);
+  opacity: 0.75;
+}
+.ot-row[data-state='suspended'] .ot-dot {
+  border-color: #c1121f;
+  fill: #c1121f;
+}
+.ot-row[data-state='suspended'] .ot-txt small {
+  color: #c1121f;
+  font-weight: 600;
+}
+.ot-row[data-state='closed'] .ot-dot {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+/* Two tracks from the suspended step on */
+.ot-split {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 8px;
+  --branch: var(--ink);
+}
+.ot-split[data-open] {
+  --branch: #e02d3c;
+}
+.ot-branch {
+  position: relative;
+  padding-top: 30px;
+}
+.ot-curve {
+  position: absolute;
+  left: -30px;
+  top: 0;
+  width: 40px;
+  height: 34px;
+  overflow: visible;
+}
+.ot-curve path {
+  stroke: var(--branch);
+  stroke-width: 2;
+}
+.ot-curve circle {
+  stroke: var(--branch);
+  stroke-width: 2;
+}
+.ot-track--branch .ot-row:not(:last-child)::after {
+  background: var(--line);
+}
+.ot-row[data-bstate='done']::after {
+  background: var(--branch) !important;
+}
+.ot-row[data-bstate='done'] .ot-dot {
+  border-color: var(--branch);
+  background: var(--branch);
+}
+.ot-row[data-bstate='active'] .ot-dot {
+  border-color: var(--branch);
+  background: radial-gradient(circle, var(--branch) 0 4px, #fff 5px);
+}
+.ot-row[data-bstate='active'] .ot-txt strong {
+  color: var(--branch);
+}
+.ot-row[data-bstate='future'] .ot-txt strong {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.ot-lock {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 22px 0 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--paper, #f5f5f4);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ot-lock svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+@media (max-width: 560px) {
+  .ot-split {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ot-txt strong {
+    font-size: 15px;
+  }
+}
