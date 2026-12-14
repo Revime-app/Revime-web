@@ -329,16 +329,24 @@ function FormStep({ repairer, kind, next, back }: { repairer: boolean; kind: Kin
         <Field label="Confirmer le mot de passe" name="confirm" type="password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')} error={errors.confirm} disabled={busy} />
 
         <label className="ap-check" data-error={errors.cguAccepted ? true : undefined}>
-          <input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} disabled={busy} />
+          <input type="checkbox" aria-required="true" checked={cgu} onChange={(e) => setCgu(e.target.checked)} disabled={busy} />
           <span>
-            J&apos;accepte les <Link href="/cgu" target="_blank">Conditions générales d&apos;utilisation</Link>
+            J&apos;accepte les{' '}
+            <Link href="/cgu" target="_blank" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>
+              Conditions générales d&apos;utilisation
+            </Link>{' '}
+            <span aria-hidden="true">*</span>
           </span>
         </label>
         {errors.cguAccepted && <em className="ap-field__error ap-check__error">{errors.cguAccepted}</em>}
         <label className="ap-check" data-error={errors.privacyAccepted ? true : undefined}>
-          <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} disabled={busy} />
+          <input type="checkbox" aria-required="true" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} disabled={busy} />
           <span>
-            J&apos;accepte la <Link href="/confidentialite" target="_blank">Politique de confidentialité</Link>
+            J&apos;accepte la{' '}
+            <Link href="/confidentialite" target="_blank" style={{ textDecoration: 'underline', textUnderlineOffset: 2 }}>
+              Politique de confidentialité
+            </Link>{' '}
+            <span aria-hidden="true">*</span>
           </span>
         </label>
         {errors.privacyAccepted && <em className="ap-field__error ap-check__error">{errors.privacyAccepted}</em>}
@@ -346,6 +354,7 @@ function FormStep({ repairer, kind, next, back }: { repairer: boolean; kind: Kin
           <input type="checkbox" checked={marketing} onChange={(e) => setMarketing(e.target.checked)} disabled={busy} />
           <span>J&apos;accepte de recevoir des communications commerciales de REVIME par e-mail et SMS (facultatif).</span>
         </label>
+        <p className="ap-hint">* Obligatoire</p>
 
         <button className="ap-btn ap-btn--primary ap-btn--block ap-btn--lg" disabled={busy}>
           {busy ? 'Création du compte…' : 'Créer mon compte'}
