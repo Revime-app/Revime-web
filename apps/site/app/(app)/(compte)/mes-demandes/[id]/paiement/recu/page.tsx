@@ -89,7 +89,7 @@ function Received({ id }: { id: string }) {
         <SuccessMark />
         <h1>Paiement reçu</h1>
         <p>
-          {commande ? `${euroFmt(commande.totalCents)} payés pour « ${commande.demandeTitle} ». ` : ''}
+          {commande ? `${euroFmt(commande.totalCents - (commande.discountCents ?? 0))} payés pour « ${commande.demandeTitle} ». ` : ''}
           Votre argent est bloqué par REVIME jusqu’à ce que vous validiez la réparation.
         </p>
         <h2>Et maintenant ?</h2>

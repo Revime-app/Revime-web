@@ -186,7 +186,7 @@ function Detail({ id }: { id: string }) {
   const [chosenId, setChosenId] = useState<string | null>(null);
   // Offer chosen, not paid yet: the order knows which offer, so « Payer » goes straight back to it.
   const pendingId = demande.data?.commande?.status === 'PENDING_PAYMENT' ? demande.data.commande.commandeId : null;
-  const pending = useApi<{ offerId: string; totalCents: number; repairerName: string }>(pendingId ? `/commandes/${pendingId}` : null);
+  const pending = useApi<{ offerId: string; totalCents: number; discountCents?: number; repairerName: string }>(pendingId ? `/commandes/${pendingId}` : null);
 
   if (!me || demande.loading) return <Loader />;
   if (!demande.data) {
@@ -315,7 +315,7 @@ function Detail({ id }: { id: string }) {
                 <strong>Payez l’offre de {pending.data.repairerName} pour lancer la réparation</strong>
                 <span>Votre argent reste bloqué par REVIME jusqu’à votre validation.</span>
               </div>
-              <span className="ap-todo__btn">Payer {euroFmt(pending.data.totalCents)}</span>
+              <span className="ap-todo__btn">Payer {euroFmt(pending.data.totalCents - (pending.data.discountCents ?? 0))}</span>
             </Link>
           )}
           {paidYet && d.commande && (

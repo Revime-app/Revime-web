@@ -285,7 +285,8 @@ export default function CommandePage({ params }: { params: Promise<{ id: string 
                 <div className="ap-sum__row"><span>Réparation</span><span>{euroFmt(c.repairCents)}</span></div>
                 {c.shippingCents > 0 && <div className="ap-sum__row"><span>Livraison</span><span>{euroFmt(c.shippingCents)}</span></div>}
                 <div className="ap-sum__row"><span>Protection REVIME</span><span>{euroFmt(c.protectionCents)}</span></div>
-                <div className="ap-sum__row ap-sum__row--total"><span>Payé</span><span>{euroFmt(c.totalCents)}</span></div>
+                {(c.discountCents ?? 0) > 0 && <div className="ap-sum__row"><span>Code promo</span><span>− {euroFmt(c.discountCents ?? 0)}</span></div>}
+                <div className="ap-sum__row ap-sum__row--total"><span>Payé</span><span>{euroFmt(c.totalCents - (c.discountCents ?? 0))}</span></div>
               </>
             )}
           </section>
@@ -329,7 +330,7 @@ function OrderSummary({ c }: { c: CommandeDto }) {
   const refunded = c.status === 'REFUNDED';
   const label = c.disputeOpen ? 'Suspendue — litige' : refunded ? (c.partialRefund ? 'Clôturée — remboursée part.' : 'Clôturée — remboursée') : status.label;
   const tone = TONE[c.disputeOpen ? 'danger' : refunded ? 'neutral' : status.tone] ?? TONE.neutral;
-  const amount = c.viewerRole === 'CLIENT' ? c.totalCents : c.payoutCents;
+  const amount = c.viewerRole === 'CLIENT' ? c.totalCents - (c.discountCents ?? 0) : c.payoutCents;
   const photos = c.photoUrls ?? [];
   const long = (c.demandeDescription ?? '').length > 220;
   return (
