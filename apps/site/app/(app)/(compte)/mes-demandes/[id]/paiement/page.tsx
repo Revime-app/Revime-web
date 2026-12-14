@@ -17,6 +17,7 @@ import {
   type DeliveryMode,
   type ExecutionDelayPreference,
   type OfferDto,
+  type PromoValidationResult,
 } from '@revime/shared';
 import { api, errorMessage } from '../../../../../../lib/client/api';
 import { DEMO } from '../../../../../../lib/client/config';
@@ -190,6 +191,12 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   }, [demande.data, categories.data]);
   const [accepted, setAccepted] = useState(false);
   const [session, setSession] = useState<CheckoutSessionResponse | null>(null);
+  // Code promo (14/12/2026): preview from /promos/validate; the server recomputes it at checkout.
+  const [promo, setPromo] = useState<{ code: string; discountCents: number } | null>(null);
+  const [promoInput, setPromoInput] = useState('');
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoBusy, setPromoBusy] = useState(false);
   const starting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -215,6 +222,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
   const quotedParcel = chosen === 'PARCEL' && quoting;
   const options = DELIVERY_OPTIONS.filter((o) => o.id !== 'PARCEL' || offer.acceptsParcel);
   const amounts = computeAmounts(offer.priceCents, chosen, quotedParcel && parcelQuote ? parcelQuote.quoted : undefined);
+  const payableCents = amounts.totalCents - (promo?.discountCents ?? 0);
   const gated = (isPro && pref === 'IMMEDIATE' && !accepted) || Boolean(quotedParcel && !parcelQuote);
   const testMode = session?.isTestMode ?? me.stripeTestMode ?? false;
   const locked = session !== null;
@@ -238,8 +246,9 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
             insured: parcelQuote.insured,
             delayPreference: pref,
             withdrawalWaiver: waiver,
+            ...(promo ? { promoCode: promo.code } : {}),
           }
-        : { delivery: chosen, delayPreference: pref, withdrawalWaiver: waiver };
+        : { delivery: chosen, delayPreference: pref, withdrawalWaiver: waiver, ...(promo ? { promoCode: promo.code } : {}) };
     try {
       setSession(await api.post<CheckoutSessionResponse>(`/offers/${offer!.id}/checkout`, input));
     } catch (e) {
@@ -247,6 +256,26 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
     } finally {
       setBusy(false);
       starting.current = false;
+    }
+  }
+
+  async function applyPromo() {
+    const code = promoInput.trim().toUpperCase();
+    if (!code || promoBusy) return;
+    setPromoBusy(true);
+    setPromoError(null);
+    try {
+      const r = await api.post<PromoValidationResult>('/promos/validate', {
+        code,
+        orderAmountCents: amounts.totalCents,
+        protectionCents: amounts.protectionCents,
+      });
+      if (r.valid) setPromo({ code: r.code, discountCents: r.discountCents });
+      else setPromoError(r.errorMessage ?? 'Ce code promo n’est pas valable.');
+    } catch (e) {
+      setPromoError(errorMessage(e));
+    } finally {
+      setPromoBusy(false);
     }
   }
 
@@ -311,7 +340,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
               <div className="ap-stack">
                 <div className="ap-cardstub">Ici s’affiche le formulaire de carte sécurisé de Stripe.</div>
                 <button className="ap-btn ap-btn--primary ap-btn--block ap-btn--lg" onClick={() => done(session.commandeId)}>
-                  Payer {euroFmt(amounts.totalCents)} en toute sécurité
+                  Payer {euroFmt(payableCents)} en toute sécurité
                 </button>
               </div>
             )}
@@ -334,7 +363,7 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
                   },
                 }}
               >
-                <CardForm total={amounts.totalCents} demandeId={id} commandeId={session.commandeId} onPaid={() => done(session.commandeId)} />
+                <CardForm total={payableCents} demandeId={id} commandeId={session.commandeId} onPaid={() => done(session.commandeId)} />
               </Elements>
             )}
             {!DEMO && !session.publishableKey && (
@@ -361,7 +390,44 @@ function Payment({ id, offerId }: { id: string; offerId: string | null }) {
             ))}
             {amounts.insuranceCents > 0 && <Row label="Assurance transport" value={euroFmt(amounts.insuranceCents)} />}
             <Row label={<Link href="/protection-revime">Protection REVIME</Link>} value={euroFmt(amounts.protectionCents)} />
-            <Row label="Total" value={euroFmt(amounts.totalCents)} strong />
+            {promo && <Row label={`Code promo ${promo.code}`} value={`− ${euroFmt(promo.discountCents)}`} />}
+            <Row label="Total" value={euroFmt(payableCents)} strong />
+            {!locked && (promo ? (
+              <p className="ap-hint">
+                Code {promo.code} appliqué.{' '}
+                <button type="button" className="ap-link" onClick={() => { setPromo(null); setPromoInput(''); }}>
+                  Retirer
+                </button>
+              </p>
+            ) : promoOpen ? (
+              <form
+                className="ap-stack"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void applyPromo();
+                }}
+              >
+                <label className="ap-field">
+                  <span>Code promo</span>
+                  <input
+                    value={promoInput}
+                    onChange={(e) => { setPromoInput(e.target.value); setPromoError(null); }}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    placeholder="Ex. BIENVENUE10"
+                    aria-invalid={promoError ? true : undefined}
+                  />
+                  {promoError && <small className="ap-field__error" role="alert">{promoError}</small>}
+                </label>
+                <button type="submit" className="ap-btn ap-btn--block" disabled={!promoInput.trim() || promoBusy}>
+                  {promoBusy ? 'Vérification…' : 'Appliquer le code'}
+                </button>
+              </form>
+            ) : (
+              <button type="button" className="ap-link" onClick={() => setPromoOpen(true)}>
+                J’ai un code promo
+              </button>
+            ))}
           </section>
 
           {testMode && <TestNotice />}

@@ -213,6 +213,8 @@ export const createCheckoutSchema = z.object({
   insured: z.boolean().optional(),
   delayPreference: executionDelayPreferenceSchema.default('IMMEDIATE'),
   withdrawalWaiver: withdrawalWaiverSchema.nullable().optional(),
+  /** Code promo saisi sur l'écran de paiement. Vérifié et calculé par le serveur, jamais par le client. */
+  promoCode: z.string().trim().min(1).max(30).optional(),
 });
 export type CreateCheckoutInput = z.input<typeof createCheckoutSchema>;
 
@@ -237,6 +239,8 @@ export type CommandeDto = {
   shippingCents: number;
   protectionCents: number;
   totalCents: number;
+  /** Code promo déduit au paiement. Le client a payé totalCents - discountCents. */
+  discountCents?: number;
   executionDelayPreference: ExecutionDelayPreference;
   withdrawalWaiverAcceptedAt: string | null;
   withdrawalPeriodEndsAt: string | null;
