@@ -17,11 +17,12 @@ const SORTS = [
   { value: 'az', label: 'De A à Z' },
 ] as const;
 
-const COVERS = ['ordinateur', 'velo', 'montre', 'bottines', 'cafetiere', 'manette'];
+// Sans photo : une illustration neutre plutôt qu'une photo de démo qui laisse croire à un vrai atelier.
+const NO_PHOTO = '/reparateur-sans-photo.svg';
 
 /** One réparateur, as in the validated mockup: face first, trust, where, then two clear actions. */
 function RepCard({ r, i }: { r: DirectoryCardDto; i: number }) {
-  const cover = r.avatarUrl ?? `/demo/${COVERS[i % COVERS.length]}.webp`;
+  const cover = r.avatarUrl ?? NO_PHOTO;
   return (
     <article className="rc card lift">
       <div className="rc-ph zoom">

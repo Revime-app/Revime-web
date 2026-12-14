@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 380">
+  <rect width="750" height="380" fill="#f0f1f5"/>
+  <!-- épaules -->
+  <path d="M245 380 C245 300 300 262 375 262 C450 262 505 300 505 380 Z" fill="#26324f"/>
+  <!-- col -->
+  <path d="M345 266 L375 300 L405 266 Z" fill="#f0f1f5" opacity=".9"/>
+  <!-- tête -->
+  <circle cx="375" cy="190" r="62" fill="#26324f"/>
+  <!-- casque -->
+  <path d="M305 175 C305 120 340 92 375 92 C410 92 445 120 445 175 Z" fill="#f61b39"/>
+  <rect x="289" y="168" width="172" height="20" rx="10" fill="#f61b39"/>
+  <rect x="365" y="96" width="20" height="72" rx="8" fill="#ffffff" opacity=".35"/>
+</svg>
