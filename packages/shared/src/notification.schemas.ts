@@ -98,6 +98,9 @@ export const notificationTypeSchema = z.enum([
   // V8 E1 (`DEC8-08` (1)). The 3- and 8-day « finish your setup » reminders; the server stores the sentence
   // in `subject`.
   'SETUP_REMINDER',
+  // 14/12/2026. A new public demande in his zone and his categories, sent to the RÉPARATEUR the
+  // moment it is published (push + in-app). The daily e-mail digest reuses the same matching.
+  'NEW_DEMANDE_NEARBY',
 ]);
 
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
@@ -185,6 +188,8 @@ export const NOTIFICATION_GROUP_BY_TYPE: Record<NotificationType, NotificationGr
   // V8 E1, `DEC8-08` (5). A nudge, not a decision about his account: « Offres et demandes » off silences it, and a
   // repairer who turned off offer activity does not want « a client is looking for a repairer ».
   SETUP_REMINDER: 'offers',
+  // « Offres et demandes » off silences it, like SETUP_REMINDER.
+  NEW_DEMANDE_NEARBY: 'offers',
 };
 
 /**
@@ -447,6 +452,11 @@ export function notificationCopy(input: NotificationCopyInput): NotificationCopy
             sub: subject ? `${subject} a été remboursée` : 'Une commande a été remboursée',
           };
 
+    case 'NEW_DEMANDE_NEARBY':
+      return {
+        title: 'Nouvelle demande près de chez vous',
+        sub: subject ? `${subject} : faites une offre` : 'Un client cherche un réparateur dans votre zone',
+      };
     case 'DEMANDE_UPDATED':
       return {
         title: 'Demande modifiée',

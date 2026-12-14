@@ -101,6 +101,7 @@ export function soundKeyFor(type: NotificationType): PushSoundKey {
     case 'DAC7_ANNUAL_RECAP_SENT':
     // V8 E1. A setup nudge, the same quiet sound as the other setup notices.
     case 'SETUP_REMINDER':
+    case 'NEW_DEMANDE_NEARBY':
       return 'notification';
     default: {
       const unhandled: never = type;
