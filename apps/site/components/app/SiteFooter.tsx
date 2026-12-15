@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { PUBLIC_DOCUMENTS, SUPPORT_EMAIL } from '../../lib/documents';
 import { ManageCookiesLink } from '../consent/CookieBanner';
+import { SocialLinks } from './SocialLinks';
 
 /**
  * Compact, like the marketplaces it is modelled on (Leboncoin, Murfy): three short columns of
@@ -44,6 +45,7 @@ export function SiteFooter() {
           <img src="/brand/revime-logo.png" alt="REVIME" width={113} height={20} />
           <p>La réparation de tous vos objets, par des réparateurs vérifiés près de chez vous.</p>
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          <SocialLinks />
         </div>
         {COLUMNS.map((c) => (
           <nav key={c.title} aria-label={c.title} className="ap-footer__col">

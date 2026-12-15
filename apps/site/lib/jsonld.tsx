@@ -1,5 +1,6 @@
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from './site';
 import { SUPPORT_EMAIL } from './documents';
+import { SOCIAL_LINKS } from './social';
 
 /**
  * JSON-LD helpers. Rules (checked 24/11/2026):
@@ -33,6 +34,7 @@ export function organizationJsonLd(): Json {
     description: DEFAULT_DESCRIPTION,
     email: SUPPORT_EMAIL,
     areaServed: { '@type': 'Country', name: 'France' },
+    sameAs: SOCIAL_LINKS.map((s) => s.href),
   };
 }
 

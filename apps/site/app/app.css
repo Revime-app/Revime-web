@@ -7094,3 +7094,30 @@ button.ap-back {
   padding: 16px;
   overflow-y: auto;
 }
+
+/* ---------- Footer: social accounts ---------- */
+.ap-footer__brand .ap-social {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  columns: auto;
+  display: flex;
+  gap: 8px;
+}
+.ap-footer__brand .ap-social li {
+  padding: 0;
+}
+.ap-footer__brand .ap-social a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  transition: background-color 0.15s ease;
+}
+.ap-footer__brand .ap-social a:hover,
+.ap-footer__brand .ap-social a:focus-visible {
+  background: var(--red);
+}
