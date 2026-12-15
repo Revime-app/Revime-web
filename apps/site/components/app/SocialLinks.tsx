@@ -14,7 +14,7 @@ const PATHS: Record<SocialName, string> = {
 
 export function SocialLinks() {
   return (
-    <ul className="ap-social" aria-label="REVIME sur les réseaux sociaux">
+    <ul className="ap-footsocial" aria-label="REVIME sur les réseaux sociaux">
       {SOCIAL_LINKS.map((s) => (
         <li key={s.name}>
           <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`REVIME sur ${s.name}`} title={s.name}>

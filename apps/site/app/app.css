@@ -7096,7 +7096,7 @@ button.ap-back {
 }
 
 /* ---------- Footer: social accounts ---------- */
-.ap-footer__brand .ap-social {
+.ap-footer__brand .ap-footsocial {
   list-style: none;
   margin: 6px 0 0;
   padding: 0;
@@ -7104,10 +7104,10 @@ button.ap-back {
   display: flex;
   gap: 8px;
 }
-.ap-footer__brand .ap-social li {
+.ap-footer__brand .ap-footsocial li {
   padding: 0;
 }
-.ap-footer__brand .ap-social a {
+.ap-footer__brand .ap-footsocial a {
   display: grid;
   place-items: center;
   width: 36px;
@@ -7117,7 +7117,7 @@ button.ap-back {
   color: var(--white);
   transition: background-color 0.15s ease;
 }
-.ap-footer__brand .ap-social a:hover,
-.ap-footer__brand .ap-social a:focus-visible {
+.ap-footer__brand .ap-footsocial a:hover,
+.ap-footer__brand .ap-footsocial a:focus-visible {
   background: var(--red);
 }
