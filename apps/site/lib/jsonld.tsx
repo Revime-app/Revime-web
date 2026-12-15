@@ -29,7 +29,7 @@ export function organizationJsonLd(): Json {
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: absoluteUrl('/'),
-    logo: absoluteUrl('/brand/revime-emblem.png'),
+    logo: absoluteUrl('/brand/revime-icone.png'),
     description: DEFAULT_DESCRIPTION,
     email: SUPPORT_EMAIL,
     areaServed: { '@type': 'Country', name: 'France' },
