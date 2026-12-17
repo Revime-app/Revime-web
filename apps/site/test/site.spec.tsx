@@ -158,7 +158,6 @@ describe('what the site does not serve', () => {
         'apple-icon.png',
         'favicon.ico',
         'icon.png',
-        'opengraph-image.tsx',
         'robots.ts',
         'sitemap.ts',
       ].sort(),
@@ -168,7 +167,7 @@ describe('what the site does not serve', () => {
       ['[slug]', 'cookies', 'layout.tsx', 'suppression-compte'].sort(),
     );
     expect(readdirSync(join(__dirname, '../app/(app)')).sort()).toEqual(
-      ['(compte)', 'HomeIslands.tsx', 'aide', 'comment-ca-marche', 'demandes', 'devenir-reparateur', 'guides', 'identite', 'layout.tsx', 'loading.tsx', 'messages', 'mode-reparateur', 'page.tsx', 'protection-revime', 'publier', 'qui-sommes-nous', 'reparateurs', 'reparation', 'verification'].sort(),
+      ['(compte)', 'HomeIslands.tsx', 'aide', 'comment-ca-marche', 'conditions', 'demandes', 'devenir-reparateur', 'guides', 'identite', 'layout.tsx', 'loading.tsx', 'messages', 'mode-reparateur', 'page.tsx', 'protection-revime', 'publier', 'qui-sommes-nous', 'reparateurs', 'reparation', 'verification'].sort(),
     );
   });
 });
